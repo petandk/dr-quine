@@ -1,15 +1,15 @@
 #include <stdio.h>
 
 //outside comment
-void print42(void)
+void printAll(char *str)
 {
-	printf("42");
+	printf(str, 10, 10, 10, 10, 10, 9, 10, 10, 10, 10, 10, 9, 10, 9, 34, str, 34, 10, 9, 10, 9, 10, 10);
 }
 
 int main (void)
 {
 	//main comment
-	char *str = "#include <stdio.h>%c%c//outside comment%cvoid print42(void)%c{%c%cprintf(%c42%c);%c}%c%cint main (void)%c{%c%c//main comment%c%cchar *str = %c%s%c;%c%cprintf(str, 10, 10, 10, 10, 10, 9, 34, 34, 10, 10, 10, 10, 10, 9, 10, 9, 34, str, 34, 10, 9, 10, 9, 10, 10);%c%creturn(0);%c}%c";
-	printf(str, 10, 10, 10, 10, 10, 9, 34, 34, 10, 10, 10, 10, 10, 9, 10, 9, 34, str, 34, 10, 9, 10, 9, 10, 10);
+	char *str = "#include <stdio.h>%c%c//outside comment%cvoid printAll(char *str)%c{%c%cprintf(str, 10, 10, 10, 10, 10, 9, 10, 10, 10, 10, 10, 9, 10, 9, 34, str, 34, 10, 9, 10, 9, 10, 10);%c}%c%cint main (void)%c{%c%c//main comment%c%cchar *str = %c%s%c;%c%cprintAll(str);%c%creturn(0);%c}%c";
+	printAll(str);
 	return(0);
 }
