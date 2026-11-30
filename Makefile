@@ -1,0 +1,36 @@
+VIOLET	= \033[35m
+GREEN	= \033[32m
+CYAN	= \033[36m
+YELLOW	= \033[33m
+BOLD	= \033[1m
+DIM	= \033[2m
+RESET	= \033[0m
+
+all clean fclean re:
+	@$(MAKE) -C C $@
+#	@$(MAKE) -C ASM $@
+
+test:
+	@printf "$(VIOLET)----- Testing Colleen -----$(RESET)\n"
+	@$(MAKE) test-colleen -C C
+	@printf "$(VIOLET)----- Testing Grace -----$(RESET)\n"
+	@$(MAKE) test-grace -C C
+	@printf "$(VIOLET)----- Testing Sully -----$(RESET)\n"
+	@$(MAKE) test-sully -C C
+
+help:
+	@printf "\n$(BOLD)$(VIOLET)  dr-quine$(RESET) $(DIM)- project rules$(RESET)\n\n"
+	@printf "$(BOLD)  Project$(RESET)\n"
+	@printf "    $(GREEN)make all$(RESET)      $(DIM)build every program$(RESET)\n"
+	@printf "    $(GREEN)make test$(RESET)     $(DIM)run every test$(RESET)\n"
+	@printf "    $(GREEN)make clean$(RESET)    $(DIM)remove generated files$(RESET)\n"
+	@printf "    $(GREEN)make fclean$(RESET)   $(DIM)clean + remove binaries$(RESET)\n"
+	@printf "    $(GREEN)make re$(RESET)       $(DIM)fclean + all$(RESET)\n"
+	@printf "    $(GREEN)make help$(RESET)     $(DIM)show this menu$(RESET)\n\n"
+	@printf "$(BOLD)  One program / one language$(RESET) $(DIM)(<lang> = C or ASM)$(RESET)\n"
+	@printf "    $(CYAN)make -C <lang> Colleen$(RESET)       $(DIM)build Colleen$(RESET)\n"
+	@printf "    $(CYAN)make -C <lang> test-colleen$(RESET)  $(DIM)test Colleen only$(RESET)\n"
+	@printf "    $(CYAN)make -C <lang> test-grace$(RESET)    $(DIM)test Grace only$(RESET)\n"
+	@printf "    $(CYAN)make -C <lang> test-sully$(RESET)    $(DIM)test Sully only$(RESET)\n\n"
+
+.PHONY: all clean fclean re test help
