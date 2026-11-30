@@ -1,22 +1,38 @@
 #!/bin/sh
 
-# check <label> <dir> <extension>: run ./Colleen in <dir> and diff its output with its own source
+# check <label> <dir> <extension>: run ./Colleen in <dir>, compare its output with its source
+# and check the constraints of the subject
 check()
 {
 	label="$1"
 	dir="$2"
 	ext="$3"
+	src="$dir/Colleen.$ext"
+	rc=0
 
 	(
 		cd "$dir" || exit 1
 		./Colleen > "Colleen_out.$ext" && diff "Colleen.$ext" "Colleen_out.$ext" > /dev/null
 	)
-	if [ $? -eq 0 ]; then
-		printf "${GREEN}Colleen [%s]: OK${RESET}\n" "$label"
+	expect_ok "output identical to the source" $? || rc=1
+
+	if [ "$ext" = "c" ]; then
+		expect_min "functions (main + another one)" 2 "$(grep -c -E "$FUNC_RE" "$src")" || rc=1
+		expect_min "comment(s)" 2 "$(grep -c -E '^[[:space:]]*/\*' "$src")" || rc=1
+		awk '/^[A-Za-z_].*main *\(/ {m=1; next} m && /^[ \t]+\/\*/ {f=1} END {exit !f}' "$src"
+		expect_ok "one comment inside main" $? || rc=1
+		grep -q -E '^/\*' "$src"
+		expect_ok "one comment outside the program" $? || rc=1
+		called=1
+		for name in $(grep -E "$FUNC_RE" "$src" | sed -E 's/.*[ *]([A-Za-z_][A-Za-z0-9_]*) ?\(.*/\1/' | grep -v '^main$'); do
+			awk -v n="$name" '/^[A-Za-z_].*main *\(/ {m=1; next} m && $0 ~ "^[ \t]+" n " *\\(.*\\);" {f=1} END {exit !f}' "$src" && called=0
+		done
+		expect_ok "main calls the other function" $called || rc=1
 	else
-		printf "${RED}Colleen [%s]: KO${RESET}\n" "$label"
-		return 1
+		expect_min "comments" 2 "$(grep -c -E '^[[:space:]]*;' "$src")" || rc=1
 	fi
+
+	summary Colleen "$label" $rc
 }
 
 . "$(dirname "$0")/testRunner.sh"
