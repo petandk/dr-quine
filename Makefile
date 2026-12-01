@@ -1,3 +1,5 @@
+MAKEFLAGS += --no-print-directory
+
 VIOLET	= \033[35m
 GREEN	= \033[32m
 CYAN	= \033[36m
