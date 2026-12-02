@@ -23,13 +23,13 @@ test-sully: Sully
 
 test: test-colleen test-grace test-sully
 
-fclean: clean
-	@rm -fv $(NAMES)
-	@printf "$(GREEN)✨ All cleared$(RESET)\n"
-
 clean:
 	@rm -fv Colleen_out.c Grace_kid.c Sully_*
 	@printf "$(CYAN)🧹 Generated files removed$(RESET)\n"
+
+fclean: clean
+	@rm -fv $(NAMES)
+	@printf "$(GREEN)✨ All cleared$(RESET)\n"
 
 re: fclean
 	@printf "$(VIOLET)🔁 Rebuilding...$(RESET)\n"

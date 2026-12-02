@@ -10,11 +10,13 @@ RESET	= \033[0m
 
 all clean fclean re:
 	@$(MAKE) -C C $@
-#	@$(MAKE) -C ASM $@
+	@$(MAKE) -C ASM $@
 
-test:
+test: all
 	@printf "$(VIOLET)----- Testing Colleen -----$(RESET)\n"
-	@$(MAKE) test-colleen -C C
+#	@$(MAKE) test-colleen -C C
+#	@$(MAKE) test-colleen -C ASM
+	@sh tests/testColleen.sh
 	@printf "$(VIOLET)----- Testing Grace -----$(RESET)\n"
 	@$(MAKE) test-grace -C C
 	@printf "$(VIOLET)----- Testing Sully -----$(RESET)\n"

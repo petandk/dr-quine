@@ -2,7 +2,9 @@
 
 *_out.c
 Grace_kid.c
-
+*.o
+*_out.s
+Grace_kid.s
 Colleen
 Grace
 Sully
