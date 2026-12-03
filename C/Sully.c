@@ -11,8 +11,8 @@ int main (void)
 	FILE *file = fopen(filename, "w");
 	if (file == NULL)
 		return (1);
-	char *fullcode = "#include <stdio.h>%c#include <stdlib.h>%c%cint main (void)%c{%c%cint i = %d;%c%ci--;%c%cif (i < 0) return (0);%c%cchar filename[20];%c%csprintf(filename, %cSully_%%d.c%c, i);%c%cFILE *file = fopen(filename, %cw%c);%c%cif (file == NULL)%c%c%creturn (1);%c%cchar *fullcode = %c%s%c;%c%cfprintf(file, fullcode, 10, 10, 10, 10, 10, 9, i, 10, 9, 10, 9, 10, 9, 10, 9, 34, 34, 10, 9, 34, 34, 10, 9, 10, 9, 9, 10, 9, 34, fullcode, 34, 10, 9, 10, 9, 10, 9, 10, 9, 34, 34, 10, 9, 10, 9, 10, 9, 9, 10, 9, 10);%c%cfclose(file);%c%cchar command[100];%c%csprintf(command, %ccc -Wall -Werror -Wextra Sully_%%d.c -o Sully_%%d && ./Sully_%%d%c, i, i, i);%c%cint errNum = system(command);%c%cif (errNum != 0)%c%c%creturn (errNum);%c%creturn (0);%c}";
-	fprintf(file, fullcode, 10, 10, 10, 10, 10, 9, i, 10, 9, 10, 9, 10, 9, 10, 9, 34, 34, 10, 9, 34, 34, 10, 9, 10, 9, 9, 10, 9, 34, fullcode, 34, 10, 9, 10, 9, 10, 9, 10, 9, 34, 34, 10, 9, 10, 9, 10, 9, 9, 10, 9, 10);
+	char *fullcode = "#include <stdio.h>%1$c#include <stdlib.h>%1$c%1$cint main (void)%1$c{%1$c%2$cint i = %3$d;%1$c%2$ci--;%1$c%2$cif (i < 0) return (0);%1$c%2$cchar filename[20];%1$c%2$csprintf(filename, %4$cSully_%%d.c%4$c, i);%1$c%2$cFILE *file = fopen(filename, %4$cw%4$c);%1$c%2$cif (file == NULL)%1$c%2$c%2$creturn (1);%1$c%2$cchar *fullcode = %4$c%5$s%4$c;%1$c%2$cfprintf(file, fullcode, 10, 9, i, 34, fullcode);%1$c%2$cfclose(file);%1$c%2$cchar command[100];%1$c%2$csprintf(command, %4$ccc -Wall -Werror -Wextra Sully_%%d.c -o Sully_%%d && ./Sully_%%d%4$c, i, i, i);%1$c%2$cint errNum = system(command);%1$c%2$cif (errNum != 0)%1$c%2$c%2$creturn (errNum);%1$c%2$creturn (0);%1$c}%1$c";
+	fprintf(file, fullcode, 10, 9, i, 34, fullcode);
 	fclose(file);
 	char command[100];
 	sprintf(command, "cc -Wall -Werror -Wextra Sully_%d.c -o Sully_%d && ./Sully_%d", i, i, i);

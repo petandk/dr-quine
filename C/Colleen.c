@@ -3,13 +3,13 @@
 /* outside comment */
 void printAll(char *str)
 {
-	printf(str, 10, 10, 10, 10, 10, 9, 10, 10, 10, 10, 10, 9, 10, 9, 34, str, 34, 10, 9, 10, 9, 10, 10);
+	printf(str, str, 10, 9, 34);
 }
 
 int main (void)
 {
 	/* inside comment */
-	char *str = "#include <stdio.h>%c%c/* outside comment */%cvoid printAll(char *str)%c{%c%cprintf(str, 10, 10, 10, 10, 10, 9, 10, 10, 10, 10, 10, 9, 10, 9, 34, str, 34, 10, 9, 10, 9, 10, 10);%c}%c%cint main (void)%c{%c%c/* inside comment */%c%cchar *str = %c%s%c;%c%cprintAll(str);%c%creturn(0);%c}%c";
+	char *str = "#include <stdio.h>%2$c%2$c/* outside comment */%2$cvoid printAll(char *str)%2$c{%2$c%3$cprintf(str, str, 10, 9, 34);%2$c}%2$c%2$cint main (void)%2$c{%2$c%3$c/* inside comment */%2$c%3$cchar *str = %4$c%1$s%4$c;%2$c%3$cprintAll(str);%2$c%3$creturn(0);%2$c}%2$c";
 	printAll(str);
 	return(0);
 }
