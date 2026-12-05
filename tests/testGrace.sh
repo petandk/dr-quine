@@ -26,7 +26,17 @@ check()
 		grep -q -E "^#[[:space:]]*define[[:space:]]+$name([[:space:](]|$)" "$src"
 		expect_ok "runs by calling a macro ($name)" $? || rc=1
 	else
-		expect_count "macros" 3 "$(grep -c -E '^[[:space:]]*%macro' "$src")" || rc=1
+		expect_count "macros" 3 "$(grep -c -E '^[[:space:]]*%(define|macro)[[:space:]]' "$src")" || rc=1
+		# drop "..." strings first: the CODE string contains a copy of the comment and the calls
+		code="$(sed 's/"[^"]*"//g' "$src")"
+		expect_count "comment" 1 "$(printf '%s\n' "$code" | grep -c ';')" || rc=1
+		# a call to anything not declared extern is a routine of our own
+		own="$(printf '%s\n' "$code" | awk '
+			$1 == "extern" { for (i = 2; i <= NF; i++) { gsub(/,/, "", $i); ext[$i] = 1 } }
+			$1 == "call" { calls[++n] = $2 }
+			END { for (i = 1; i <= n; i++) if (!(calls[i] in ext)) print calls[i] }')"
+		[ -z "$own" ]
+		expect_ok "no extra routines (only calls to extern functions)${own:+: calls }$(printf '%s' "$own" | tr '\n' ' ')" $? || rc=1
 	fi
 
 	summary Grace "$label" $rc

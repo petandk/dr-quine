@@ -18,7 +18,9 @@ test: all
 #	@$(MAKE) test-colleen -C ASM
 	@sh tests/testColleen.sh
 	@printf "$(VIOLET)----- Testing Grace -----$(RESET)\n"
-	@$(MAKE) test-grace -C C
+#	@$(MAKE) test-grace -C C
+#	@$(MAKE) test-grace -C ASM
+	@sh tests/testGrace.sh
 	@printf "$(VIOLET)----- Testing Sully -----$(RESET)\n"
 	@$(MAKE) test-sully -C C
 
