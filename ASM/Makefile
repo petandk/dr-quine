@@ -8,8 +8,10 @@ CYAN	= \033[36m
 VIOLET	= \033[35m
 RESET	= \033[0m
 
-all: $(NAMES)
+TAG	= [ASM]
 
+all: $(NAMES)
+	@:
 %: %.s
 	$(COMPILER) -f elf64 $< -o $@.o && $(LINKER) $@.o -o $@
 
@@ -28,14 +30,14 @@ test: test-colleen test-grace
 clean:
 	@rm -fv Colleen_out.s Grace_kid.s $(NAMES:=.o)
 #	@rm -fv Colleen_out.s Grace_kid.s Sully_*
-	@printf "$(CYAN)🧹 Generated files removed$(RESET)\n"
+	@printf "$(CYAN)🧹 $(TAG) Generated files removed$(RESET)\n"
 
 fclean: clean
 	@rm -fv $(NAMES)
-	@printf "$(GREEN)✨ All cleared$(RESET)\n"
+	@printf "$(GREEN)✨ $(TAG) All cleared$(RESET)\n"
 
 re: fclean
-	@printf "$(VIOLET)🔁 Rebuilding...$(RESET)\n"
+	@printf "$(VIOLET)🔁 $(TAG) Rebuilding...$(RESET)\n"
 	@$(MAKE) all
 
 .PHONY: all clean fclean re test-colleen test-grace test-sully test
