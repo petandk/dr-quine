@@ -12,7 +12,7 @@ all clean fclean re:
 	@$(MAKE) -C C $@
 	@$(MAKE) -C ASM $@
 
-test: all
+test tst: all
 	@printf "$(VIOLET)----- Testing Colleen -----$(RESET)\n"
 #	@$(MAKE) test-colleen -C C
 #	@$(MAKE) test-colleen -C ASM
@@ -39,4 +39,4 @@ help:
 	@printf "    $(CYAN)make -C <lang> test-grace$(RESET)    $(DIM)test Grace only$(RESET)\n"
 	@printf "    $(CYAN)make -C <lang> test-sully$(RESET)    $(DIM)test Sully only$(RESET)\n\n"
 
-.PHONY: all clean fclean re test help
+.PHONY: all clean fclean re test tst help
