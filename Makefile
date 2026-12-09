@@ -42,3 +42,9 @@ help:
 	@printf "    $(CYAN)make -C <lang> test-sully$(RESET)    $(DIM)test Sully only$(RESET)\n\n"
 
 .PHONY: all clean fclean re test tst help
+
+
+# ASM websites:
+# https://wiki.osdev.org/System_V_ABI		the registers/variables
+# https://cs.brown.edu/courses/cs033/docs/guides/x64_cheatsheet.pdf		full cheatsheet for registers and instructions
+# https://blog.rchapman.org/posts/Linux_System_Call_Table_for_x86_64/	system call table (not used, nice to have)
