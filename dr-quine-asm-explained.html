@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colleen.s / Grace.s / Sully.s</title>
+<style>
+:root { --bg:#17181a; --fg:#e8e6e1; --muted:#9a9893; --line:#2c2d30; --code:#25272b; --accent:#7fb0e0; --card:#1d1e21; color-scheme:dark; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:1180px; margin:0 auto; padding:40px 24px 80px; }
+h1 { font-size:2rem; margin:0 0 .3em; letter-spacing:-.01em; }
+h2 { font-size:1.45rem; margin:2.6em 0 .6em; padding-bottom:.3em; border-bottom:2px solid var(--line); }
+h3 { font-size:1.05rem; margin:0 0 .4em; }
+.lede { color:var(--muted); max-width:70ch; }
+nav { display:flex; gap:18px; flex-wrap:wrap; margin:18px 0 0; }
+a { color:var(--accent); }
+nav a { text-decoration:none; font-weight:600; }
+code, pre { font-family:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace; font-size:.88em; }
+p code, li code, td.ex code, .card code { background:var(--code); padding:.05em .35em; border-radius:4px; }
+pre { background:var(--code); padding:10px 12px; border-radius:6px; overflow-x:auto; margin:.6em 0; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:16px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+.card p, .card ul { margin:.4em 0; }
+table.lines { width:100%; border-collapse:collapse; }
+table.lines td { vertical-align:top; border-top:1px solid var(--line); padding:12px 10px; }
+td.n { width:3em; color:var(--muted); text-align:right; font-family:ui-monospace,monospace; font-size:.85em; padding-top:15px; }
+td.src { width:34%; }
+td.src > code { display:inline-block; background:var(--code); padding:4px 8px; border-radius:5px; white-space:pre; }
+td.ex p { margin:0 0 .6em; } td.ex p:last-child { margin-bottom:0; }
+td.ex ul, td.ex ol { margin:.3em 0 .6em; padding-left:1.3em; }
+.blank { color:var(--muted); font-style:italic; font-size:.9em; }
+details.long summary { cursor:pointer; }
+details.long summary code { white-space:normal; word-break:break-all; background:var(--code); padding:4px 8px; border-radius:5px; display:inline-block; }
+pre.full { white-space:pre-wrap; word-break:break-all; max-height:320px; }
+table.mini { border-collapse:collapse; margin:.5em 0; font-size:.93em; }
+table.mini td { border:1px solid var(--line); padding:4px 10px; vertical-align:top; }
+tr:target { background:var(--code); }
+@media (max-width:760px) { table.lines, table.lines tbody, table.lines tr, table.lines td { display:block; width:100%; } td.n { text-align:left; padding-bottom:0; } td.src { border-top:none; } td.ex { border-top:none; } }
+.tabs { display:flex; gap:6px; margin:0 0 28px; border-bottom:1px solid var(--line); }
+.tabs button { background:none; border:1px solid transparent; border-bottom:none; color:var(--muted); font:inherit; font-weight:600; padding:8px 16px; border-radius:8px 8px 0 0; cursor:pointer; margin-bottom:-1px; }
+.tabs button[aria-selected="true"] { color:var(--fg); background:var(--card); border-color:var(--line); }
+.tabs button:hover { color:var(--fg); }
+.to-top { position:fixed; right:24px; bottom:24px; width:46px; height:46px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--fg); display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.35); opacity:0; pointer-events:none; transition:opacity .2s, background .2s; }
+.to-top.show { opacity:1; pointer-events:auto; }
+.to-top:hover { background:var(--code); color:var(--accent); }
+</style>
+</head>
+<body><main>
+<div class="tabs" role="tablist"><button role="tab" data-lang="en" aria-selected="true">English</button><button role="tab" data-lang="es" aria-selected="false">Español</button></div>
+<div class="lang" id="lang-en" lang="en">
+<h1>Colleen.s, Grace.s and Sully.s, line by line</h1>
+<p class="lede">Every code line of the three files, with what it does and <b>why it is there</b>. Empty lines are skipped here, but remember they still have to be reproduced by the quine, which is why the line numbers jump. The code on this page is read from the files themselves, so it matches them exactly. Start with the 8 ideas below: the line explanations keep referring to them.</p>
+<nav><a href="#en-basics">The 8 ideas</a><a href="#en-colleen">Colleen.s</a><a href="#en-grace">Grace.s</a><a href="#en-sully">Sully.s</a></nav>
+<section id="en-basics"><h2>Read this first: 8 ideas the rest depends on</h2>
+<div class="cards">
+<div class="card"><h3>1. Registers: the CPU's small boxes</h3>
+<p>The CPU has 16 small boxes called <b>registers</b>. Each one holds one number. Their names: <code>rax rbx rcx rdx rsi rdi rbp rsp r8 … r15</code>.</p>
+<p><code>eax</code> is the lower half of <code>rax</code>, and <code>al</code> is its last byte. Writing to <code>eax</code> also puts 0 in the upper half of <code>rax</code>.</p>
+<p><code>rsp</code> always points to the top of the stack (idea 4).</p></div>
+
+<div class="card"><h3>2. Memory, addresses and labels</h3>
+<p>Memory is a long row of numbered boxes of 1 byte. A box's number is its <b>address</b>.</p>
+<p>A text is stored one letter per box, and ends with a box holding <b>0</b>.</p>
+<p>A <b>label</b> (<code>main:</code>, <code>code_str:</code>) is just a name for an address. It takes no space and does nothing by itself.</p></div>
+
+<div class="card"><h3>3. Sections: drawers</h3>
+<table class="mini"><tr><td><code>.text</code></td><td>code: you can run it, not write it</td></tr>
+<tr><td><code>.rodata</code></td><td>fixed text: you can only read it</td></tr>
+<tr><td><code>.bss</code></td><td>memory you can write (Sully)</td></tr></table></div>
+
+<div class="card"><h3>4. The stack: a pile of plates</h3>
+<p><code>push x</code> puts a value on top. <code>pop x</code> takes the top one off. The last one in is the first one out, so you always undo things in <b>reverse order</b>.</p>
+<p><b>The 16-byte rule:</b> when you <code>call</code> a C function, <code>rsp</code> must be a multiple of 16, or some functions crash. Easy check for <code>main</code>:</p>
+<p><b><code>enter</code> number + 8 for each push = multiple of 16</b></p></div>
+
+<div class="card"><h3>5. call, ret and jumps</h3>
+<p><code>call f</code> = go to <code>f</code>, and remember where to come back.</p>
+<p><code>ret</code> = go back there.</p>
+<p><code>jmp</code>, <code>jz</code>, <code>jnz</code>, <code>js</code> = just go somewhere. No coming back.</p></div>
+
+<div class="card"><h3>6. The rules for calling C functions</h3>
+<table class="mini">
+<tr><td>arguments 1 to 6</td><td><code>rdi rsi rdx rcx r8 r9</code>, in this order</td></tr>
+<tr><td>result</td><td><code>rax</code> (<code>eax</code> for an <code>int</code>)</td></tr>
+<tr><td>may be changed by a call</td><td><code>rax rcx rdx rsi rdi r8–r11</code></td></tr>
+<tr><td>survive a call</td><td><code>rbx rbp r12–r15</code>. If you use one, save it first and give it back at the end.</td></tr>
+<tr><td>functions with <code>...</code> (printf…)</td><td><code>xor eax, eax</code> first: "I pass no decimal numbers"</td></tr>
+</table></div>
+
+<div class="card"><h3>7. <code>rel</code> and <code>wrt ..plt</code></h3>
+<p>Linux loads the program at a <b>different address</b> every time it runs. So the code can't use fixed addresses:</p>
+<ul><li><code>lea rdi, [rel code_str]</code> = "the address of <code>code_str</code>, counted from here".</li>
+<li><code>call printf wrt ..plt</code> = "call printf through the table the system fills in at start".</li></ul>
+<p>Your own functions (<code>printAll</code>) need neither.</p></div>
+
+<div class="card"><h3>8. The quine trick</h3>
+<p>Keep <b>one</b> copy of the source as a text, with holes in it. Give that text to printf <b>twice</b>:</p>
+<ul><li>as the <b>format</b>: printf prints it, filling the holes;</li>
+<li>as the value of one hole (<code>%3$s</code>): printf pastes the text there as it is.</li></ul>
+<p><code>%1$c</code> = "the 1st value, as a character". The number says which value, so a value can be used many times.</p></div>
+</div></section>
+<section id="en-colleen">
+<h2>Colleen.s: prints its own source to the screen</h2>
+<p class="lede">The plan: <code>main</code> calls <code>printAll</code>, which calls <code>printf(code_str, 10, 34, code_str)</code>. That single printf prints the whole file. Click the long line 9 to see it in full.</p>
+<table class="lines"><tr id="en-c-1"><td class="n">1</td><td class="src"><code>; outside comment</code></td><td class="ex"><p>A <b>comment</b>: NASM ignores everything after <code>;</code>. The subject asks for one comment outside <code>main</code>.</p></td></tr>
+<tr id="en-c-3"><td class="n">3</td><td class="src"><code>NL equ 10</code></td><td class="ex"><p>Gives a name to a number: <code>NL</code> means 10, the code of a <b>line break</b>.</p></td></tr>
+<tr id="en-c-4"><td class="n">4</td><td class="src"><code>QT equ 34</code></td><td class="ex"><p><code>QT</code> means 34, the code of a <b>quote</b> <code>"</code>.</p></td></tr>
+<tr id="en-c-6"><td class="n">6</td><td class="src"><code>extern printf</code></td><td class="ex"><p><code>printf</code> is not in this file, it's in the C library. <code>extern</code> tells NASM: "it exists, somewhere else".</p></td></tr>
+<tr id="en-c-8"><td class="n">8</td><td class="src"><code>section .rodata</code></td><td class="ex"><p>The read-only drawer (idea 3). The text goes here.</p></td></tr>
+<tr id="en-c-9"><td class="n">9</td><td class="src"><details class="long"><summary><code>code_str: db &quot;; outside comment%1$c%1$cNL equ 10%1$cQT equ 34%1$c%1$cextern printf%1$c%1$csection .r…</code></summary><pre class="full">code_str: db &quot;; outside comment%1$c%1$cNL equ 10%1$cQT equ 34%1$c%1$cextern printf%1$c%1$csection .rodata%1$ccode_str: db %2$c%3$s%2$c, 0%1$c%1$csection .text%1$cglobal main%1$c%1$cmain:%1$c; inside comment%1$center 0, 0%1$ccall printAll%1$cleave%1$cxor eax, eax%1$cret%1$c%1$cprintAll:%1$center 0, 0%1$clea rdi, [rel code_str]%1$cmov rsi, NL%1$cmov rdx, QT%1$clea rcx, [rel code_str]%1$cxor eax, eax%1$ccall printf wrt ..plt%1$cleave%1$cret%1$c&quot;, 0</pre></details></td><td class="ex"><p>The copy of the whole file, written as a printf format, with a 0 at the end (idea 2). It has 3 holes:</p>
+<table class="mini"><tr><td><code>%1$c</code></td><td>10</td><td>line break</td></tr>
+<tr><td><code>%2$c</code></td><td>34</td><td>quote <code>"</code></td></tr>
+<tr><td><code>%3$s</code></td><td>this same text</td><td>the copy inside the copy</td></tr></table>
+<p>Why holes for line breaks and quotes? A text between <code>"</code> can't contain a real line break or another <code>"</code>.</p></td></tr>
+<tr id="en-c-11"><td class="n">11</td><td class="src"><code>section .text</code></td><td class="ex"><p>The code drawer.</p></td></tr>
+<tr id="en-c-12"><td class="n">12</td><td class="src"><code>global main</code></td><td class="ex"><p>Makes <code>main</code> visible outside this file, so the C library can start the program from it.</p></td></tr>
+<tr id="en-c-14"><td class="n">14</td><td class="src"><code>main:</code></td><td class="ex"><p>The program starts here.</p></td></tr>
+<tr id="en-c-15"><td class="n">15</td><td class="src"><code>; inside comment</code></td><td class="ex"><p>The second comment the subject asks for, inside <code>main</code>.</p></td></tr>
+<tr id="en-c-16"><td class="n">16</td><td class="src"><code>enter 0, 0</code></td><td class="ex"><p>Prepares <code>main</code>'s space on the stack. It's the same as:</p>
+<pre>push rbp
+mov  rbp, rsp</pre>
+<p>16-byte rule (idea 4): 0 + no pushes = 0 ✓.</p></td></tr>
+<tr id="en-c-17"><td class="n">17</td><td class="src"><code>call printAll</code></td><td class="ex"><p>Go to <code>printAll</code> (line 22), and come back here when it finishes.</p></td></tr>
+<tr id="en-c-18"><td class="n">18</td><td class="src"><code>leave</code></td><td class="ex"><p>Undoes the <code>enter</code>. It's the same as:</p>
+<pre>mov rsp, rbp
+pop rbp</pre></td></tr>
+<tr id="en-c-19"><td class="n">19</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p><code>eax</code> = 0. The result goes in <code>eax</code>, so this is <code>return (0);</code>.</p></td></tr>
+<tr id="en-c-20"><td class="n">20</td><td class="src"><code>ret</code></td><td class="ex"><p>Back to the C library, which ends the program with exit code 0.</p></td></tr>
+<tr id="en-c-22"><td class="n">22</td><td class="src"><code>printAll:</code></td><td class="ex"><p>The second function. The subject asks for one besides <code>main</code>.</p></td></tr>
+<tr id="en-c-23"><td class="n">23</td><td class="src"><code>enter 0, 0</code></td><td class="ex"><p>Same as line 16, for <code>printAll</code>.</p></td></tr>
+<tr id="en-c-24"><td class="n">24</td><td class="src"><code>lea rdi, [rel code_str]</code></td><td class="ex"><p>From here to line 27: the arguments for <code>printf(code_str, 10, 34, code_str)</code>.</p><p>1st argument: the <b>address</b> of the text, used as the format. <code>lea</code> calculates an address without reading what's there.</p></td></tr>
+<tr id="en-c-25"><td class="n">25</td><td class="src"><code>mov rsi, NL</code></td><td class="ex"><p>2nd argument: 10, for <code>%1$c</code>.</p></td></tr>
+<tr id="en-c-26"><td class="n">26</td><td class="src"><code>mov rdx, QT</code></td><td class="ex"><p>3rd argument: 34, for <code>%2$c</code>.</p></td></tr>
+<tr id="en-c-27"><td class="n">27</td><td class="src"><code>lea rcx, [rel code_str]</code></td><td class="ex"><p>4th argument: the text <b>again</b>, for <code>%3$s</code>.</p></td></tr>
+<tr id="en-c-28"><td class="n">28</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p><code>eax</code> = 0 before printf: "I pass no decimal numbers" (idea 6).</p></td></tr>
+<tr id="en-c-29"><td class="n">29</td><td class="src"><code>call printf wrt ..plt</code></td><td class="ex"><p>Prints the whole file. <code>wrt ..plt</code>: see idea 7.</p></td></tr>
+<tr id="en-c-30"><td class="n">30</td><td class="src"><code>leave</code></td><td class="ex"><p>Undoes <code>printAll</code>'s <code>enter</code>.</p></td></tr>
+<tr id="en-c-31"><td class="n">31</td><td class="src"><code>ret</code></td><td class="ex"><p>Back to <code>main</code>, line 18.</p></td></tr></table>
+</section>
+<section id="en-grace">
+<h2>Grace.s: writes its own source into Grace_kid.s</h2>
+<p class="lede">The plan: three macros (<code>FILENAME</code>, <code>CODE</code>, <code>CLONE</code>), one comment, no functions except <code>main</code>. <code>main</code> only exists once the <code>CLONE</code> macro is expanded on the last line. It does <code>fopen</code> → <code>fprintf</code> → <code>fclose</code>, and returns 1 if fopen fails.</p>
+<table class="lines"><tr id="en-g-1"><td class="n">1</td><td class="src"><code>extern fprintf</code></td><td class="ex"><p><code>fprintf</code> is like printf, but it writes <b>into a file</b>. Its 1st argument says which file.</p></td></tr>
+<tr id="en-g-2"><td class="n">2</td><td class="src"><code>extern fopen</code></td><td class="ex"><p><code>fopen</code> opens a file (or creates it) and gives back a <code>FILE *</code> to use it. If it fails, it gives back NULL (0).</p></td></tr>
+<tr id="en-g-3"><td class="n">3</td><td class="src"><code>extern fclose</code></td><td class="ex"><p><code>fclose</code> closes the file, and makes sure everything written is really saved.</p></td></tr>
+<tr id="en-g-4"><td class="n">4</td><td class="src"><code>global main</code></td><td class="ex"><p>Makes <code>main</code> visible to the C library, like in Colleen.</p></td></tr>
+<tr id="en-g-6"><td class="n">6</td><td class="src"><code>%define FILENAME &quot;Grace_kid.s&quot;</code></td><td class="ex"><p><b>Macro 1 of 3.</b> <code>%define</code> is find-and-replace, done before assembling: every <code>FILENAME</code> becomes <code>"Grace_kid.s"</code>.</p></td></tr>
+<tr id="en-g-7"><td class="n">7</td><td class="src"><details class="long"><summary><code>%define CODE &quot;extern fprintf%1$cextern fopen%1$cextern fclose%1$cglobal main%1$c%1$c%%define FILENAM…</code></summary><pre class="full">%define CODE &quot;extern fprintf%1$cextern fopen%1$cextern fclose%1$cglobal main%1$c%1$c%%define FILENAME %2$cGrace_kid.s%2$c%1$c%%define CODE %2$c%3$s%2$c%1$c%%macro CLONE 0%1$c%1$csection .rodata%1$ccode_str: db CODE, 0%1$cfilename: db FILENAME, 0%1$cfilemode: db %2$cw%2$c, 0%1$c%1$csection .text%1$cmain:%1$center 8, 0%1$cpush rbx%1$clea rdi, [rel filename]%1$clea rsi, [rel filemode]%1$ccall fopen wrt ..plt%1$ctest rax, rax%1$cjz .error%1$cmov rbx, rax%1$cmov rdi, rbx%1$clea rsi, [rel code_str]%1$cmov rdx, 10%1$cmov rcx, 34%1$clea r8, [rel code_str]%1$cxor eax, eax%1$ccall fprintf wrt ..plt%1$cmov rdi, rbx%1$ccall fclose wrt ..plt%1$cxor eax, eax%1$cpop rbx%1$cleave%1$cret%1$c%1$c.error:%1$cmov eax, 1%1$cleave%1$cret%1$c%1$c%%endmacro%1$c; now we run the magic%1$cCLONE%1$c&quot;</pre></details></td><td class="ex"><p><b>Macro 2 of 3.</b> The copy of the whole file, like Colleen line 9. 3 holes:</p>
+<table class="mini"><tr><td><code>%1$c</code></td><td>10</td><td>line break</td></tr>
+<tr><td><code>%2$c</code></td><td>34</td><td>quote <code>"</code></td></tr>
+<tr><td><code>%3$s</code></td><td>this same text</td><td>the copy inside the copy</td></tr></table>
+<p><b>Rule:</b> a <code>%</code> that is not a hole must be written twice: <code>%%define</code>, <code>%%macro</code>, <code>%%endmacro</code>. printf turns <code>%%</code> into one <code>%</code>.</p></td></tr>
+<tr id="en-g-8"><td class="n">8</td><td class="src"><code>%macro CLONE 0</code></td><td class="ex"><p><b>Macro 3 of 3.</b> A macro of many lines, named <code>CLONE</code>. Everything until <code>%endmacro</code> (line 44) is its body. The <code>0</code> means it takes no arguments. Writing <code>CLONE</code> (line 46) pastes the body there.</p></td></tr>
+<tr id="en-g-10"><td class="n">10</td><td class="src"><code>section .rodata</code></td><td class="ex"><p>The read-only drawer.</p></td></tr>
+<tr id="en-g-11"><td class="n">11</td><td class="src"><code>code_str: db CODE, 0</code></td><td class="ex"><p>NASM replaces <code>CODE</code> with the long text. Now the text is in memory, with a 0 at the end.</p></td></tr>
+<tr id="en-g-12"><td class="n">12</td><td class="src"><code>filename: db FILENAME, 0</code></td><td class="ex"><p>The same for the name: <code>filename: db "Grace_kid.s", 0</code>.</p></td></tr>
+<tr id="en-g-13"><td class="n">13</td><td class="src"><code>filemode: db &quot;w&quot;, 0</code></td><td class="ex"><p>The mode for fopen: <code>"w"</code> = write. It creates the file, or empties it if it already exists.</p></td></tr>
+<tr id="en-g-15"><td class="n">15</td><td class="src"><code>section .text</code></td><td class="ex"><p>The code drawer.</p></td></tr>
+<tr id="en-g-16"><td class="n">16</td><td class="src"><code>main:</code></td><td class="ex"><p>The program starts here. It's the only function: the subject doesn't allow others.</p></td></tr>
+<tr id="en-g-17"><td class="n">17</td><td class="src"><code>enter 8, 0</code></td><td class="ex"><p>Prepares the stack, plus <b>8 bytes</b> that are never used. They're only there for the 16-byte rule (idea 4):</p>
+<p>8 + 8 (1 push) = 16 ✓</p></td></tr>
+<tr id="en-g-18"><td class="n">18</td><td class="src"><code>push rbx</code></td><td class="ex"><p>Save the caller's <code>rbx</code>. We're going to use <code>rbx</code> to keep the file, because <code>rbx</code> survives calls (idea 6). We give it back on line 35.</p></td></tr>
+<tr id="en-g-19"><td class="n">19</td><td class="src"><code>lea rdi, [rel filename]</code></td><td class="ex"><p>fopen's 1st argument: the address of <code>"Grace_kid.s"</code>.</p></td></tr>
+<tr id="en-g-20"><td class="n">20</td><td class="src"><code>lea rsi, [rel filemode]</code></td><td class="ex"><p>2nd argument: the address of <code>"w"</code>.</p></td></tr>
+<tr id="en-g-21"><td class="n">21</td><td class="src"><code>call fopen wrt ..plt</code></td><td class="ex"><p>Opens the file. The result comes back in <code>rax</code>: a <code>FILE *</code>, or 0 if it failed.</p></td></tr>
+<tr id="en-g-22"><td class="n">22</td><td class="src"><code>test rax, rax</code></td><td class="ex"><p>Look at <code>rax</code>, so the next line can ask "is it 0?".</p></td></tr>
+<tr id="en-g-23"><td class="n">23</td><td class="src"><code>jz .error</code></td><td class="ex"><p>If it's 0 (fopen failed), go to <code>.error</code> (line 39).</p></td></tr>
+<tr id="en-g-24"><td class="n">24</td><td class="src"><code>mov rbx, rax</code></td><td class="ex"><p>Keep the file in <code>rbx</code>. <code>rax</code> will be overwritten by the next calls, <code>rbx</code> won't.</p></td></tr>
+<tr id="en-g-25"><td class="n">25</td><td class="src"><code>mov rdi, rbx</code></td><td class="ex"><p>From here to line 29: <code>fprintf(file, code_str, 10, 34, code_str)</code>. 1st argument: the file.</p></td></tr>
+<tr id="en-g-26"><td class="n">26</td><td class="src"><code>lea rsi, [rel code_str]</code></td><td class="ex"><p>2nd argument: the text, used as the format.</p></td></tr>
+<tr id="en-g-27"><td class="n">27</td><td class="src"><code>mov rdx, 10</code></td><td class="ex"><p>10, for <code>%1$c</code>.</p></td></tr>
+<tr id="en-g-28"><td class="n">28</td><td class="src"><code>mov rcx, 34</code></td><td class="ex"><p>34, for <code>%2$c</code>.</p></td></tr>
+<tr id="en-g-29"><td class="n">29</td><td class="src"><code>lea r8, [rel code_str]</code></td><td class="ex"><p>The text again, for <code>%3$s</code>.</p></td></tr>
+<tr id="en-g-30"><td class="n">30</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p><code>eax</code> = 0 before fprintf (idea 6).</p></td></tr>
+<tr id="en-g-31"><td class="n">31</td><td class="src"><code>call fprintf wrt ..plt</code></td><td class="ex"><p>Writes the whole file into <code>Grace_kid.s</code>.</p></td></tr>
+<tr id="en-g-32"><td class="n">32</td><td class="src"><code>mov rdi, rbx</code></td><td class="ex"><p>fclose's argument: the file, taken again from <code>rbx</code>. <code>rdi</code> may have changed inside fprintf.</p></td></tr>
+<tr id="en-g-33"><td class="n">33</td><td class="src"><code>call fclose wrt ..plt</code></td><td class="ex"><p>Closes the file.</p></td></tr>
+<tr id="en-g-34"><td class="n">34</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p><code>return (0);</code></p></td></tr>
+<tr id="en-g-35"><td class="n">35</td><td class="src"><code>pop rbx</code></td><td class="ex"><p>Give the caller its <code>rbx</code> back. It goes before <code>leave</code>, because <code>push rbx</code> went after <code>enter</code> (reverse order, idea 4).</p></td></tr>
+<tr id="en-g-36"><td class="n">36</td><td class="src"><code>leave</code></td><td class="ex"><p>Undoes the <code>enter</code>.</p></td></tr>
+<tr id="en-g-37"><td class="n">37</td><td class="src"><code>ret</code></td><td class="ex"><p>Back to the C library: exit code 0.</p></td></tr>
+<tr id="en-g-39"><td class="n">39</td><td class="src"><code>.error:</code></td><td class="ex"><p>The error path, from line 23. The dot makes it a label <b>inside</b> <code>main</code>.</p>
+<p>Why no <code>pop rbx</code> here? <code>rbx</code> was never changed on this path (line 24 didn't run), so there's nothing to give back. <code>leave</code> fixes the stack.</p></td></tr>
+<tr id="en-g-40"><td class="n">40</td><td class="src"><code>mov eax, 1</code></td><td class="ex"><p><code>return (1);</code>: "something went wrong".</p></td></tr>
+<tr id="en-g-41"><td class="n">41</td><td class="src"><code>leave</code></td><td class="ex"><p>Undoes the <code>enter</code>.</p></td></tr>
+<tr id="en-g-42"><td class="n">42</td><td class="src"><code>ret</code></td><td class="ex"><p>Back to the C library: exit code 1.</p></td></tr>
+<tr id="en-g-44"><td class="n">44</td><td class="src"><code>%endmacro</code></td><td class="ex"><p>End of the <code>CLONE</code> body. So far lines 8–44 are only a recipe: nothing is in the program yet.</p></td></tr>
+<tr id="en-g-45"><td class="n">45</td><td class="src"><code>; now we run the magic</code></td><td class="ex"><p>The only comment the subject allows here. It's also in the text, so it appears in <code>Grace_kid.s</code>.</p></td></tr>
+<tr id="en-g-46"><td class="n">46</td><td class="src"><code>CLONE</code></td><td class="ex"><p><b>Using the macro.</b> NASM pastes lines 9–43 here. This is where the data and <code>main</code> are really created. <code>CLONE</code> must be alone on its line.</p></td></tr></table>
+</section>
+<section id="en-sully">
+<h2>Sully.s: writes and runs a copy of itself with a smaller number</h2>
+<p class="lede">The plan: the counter is in the source (<code>%define I 5</code>). The program builds the name <code>Sully_4.s</code> with <code>sprintf</code>, writes its own source there with <code>I</code> one lower, then assembles, links and runs it with <code>system</code>. Each child does the same, down to <code>Sully_0</code>, which stops. Returns 1 if anything in the chain fails.</p>
+<table class="lines"><tr id="en-s-1"><td class="n">1</td><td class="src"><code>extern fprintf</code></td><td class="ex"><p>Same as Grace: <code>fprintf</code> writes formatted text <b>into a file</b>.</p></td></tr>
+<tr id="en-s-2"><td class="n">2</td><td class="src"><code>extern sprintf</code></td><td class="ex"><p><b>New:</b> <code>sprintf</code> is like <code>printf</code>, but the result goes into <b>memory</b> instead of the screen.</p>
+<p>We use it to build text with a number inside, like <code>"Sully_4.s"</code>. Assembly can't join texts by itself.</p></td></tr>
+<tr id="en-s-3"><td class="n">3</td><td class="src"><code>extern fopen</code></td><td class="ex"><p>Same as Grace: opens (creates) a file and returns a <code>FILE *</code>.</p></td></tr>
+<tr id="en-s-4"><td class="n">4</td><td class="src"><code>extern fclose</code></td><td class="ex"><p>Same as Grace: closes the file and <b>flushes</b> what fprintf left in the buffer.</p></td></tr>
+<tr id="en-s-5"><td class="n">5</td><td class="src"><code>extern system</code></td><td class="ex"><p><b>New:</b> <code>system("...")</code> runs a terminal command, exactly as if you typed it. It <b>waits</b> until the command finishes.</p>
+<p>We use it to assemble, link and run the child.</p></td></tr>
+<tr id="en-s-6"><td class="n">6</td><td class="src"><code>global main</code></td><td class="ex"><p>Makes <code>main</code> visible to the C library startup code. Same as Grace line 4.</p></td></tr>
+<tr id="en-s-8"><td class="n">8</td><td class="src"><details class="long"><summary><code>%define CODE &quot;extern fprintf%1$cextern sprintf%1$cextern fopen%1$cextern fclose%1$cextern system%1$c…</code></summary><pre class="full">%define CODE &quot;extern fprintf%1$cextern sprintf%1$cextern fopen%1$cextern fclose%1$cextern system%1$cglobal main%1$c%1$c%%define CODE %3$c%4$s%3$c%1$c%%define I %2$d%1$c%%define COMMAND %3$cnasm -f elf64 Sully_%%1$d.s -o Sully_%%1$d.o &amp;&amp; gcc Sully_%%1$d.o -o Sully_%%1$d &amp;&amp; ./Sully_%%1$d%3$c%1$c%1$csection .bss%1$cfilename: resb 20%1$ccommand: resb 100%1$c%1$csection .rodata%1$ccode_str: db CODE, 0%1$cfileformat: db %3$cSully_%%d.s%3$c, 0%1$cfilemode: db %3$cw%3$c, 0%1$ccommandformat: db COMMAND, 0%1$c%1$csection .text%1$cmain:%1$center 0, 0%1$cpush rbx%1$cpush r12%1$cmov r12, I - 1%1$ctest r12, r12%1$cjs .done%1$clea rdi, [rel filename]%1$clea rsi, [rel fileformat]%1$cmov rdx, r12%1$cxor eax, eax%1$ccall sprintf wrt ..plt%1$clea rdi, [rel filename]%1$clea rsi, [rel filemode]%1$ccall fopen wrt ..plt%1$ctest rax, rax%1$cjz .error%1$cmov rbx, rax%1$cmov rdi, rbx%1$clea rsi, [rel code_str]%1$cmov rdx, 10%1$cmov rcx, r12%1$cmov r8, 34%1$clea r9, [rel code_str]%1$cxor eax, eax%1$ccall fprintf wrt ..plt%1$cmov rdi, rbx%1$ccall fclose wrt ..plt%1$clea rdi, [rel command]%1$clea rsi, [rel commandformat]%1$cmov rdx, r12%1$cxor eax, eax%1$ccall sprintf wrt ..plt%1$clea rdi, [rel command]%1$ccall system wrt ..plt%1$ctest eax, eax%1$cjnz .error%1$c%1$c.done:%1$cxor eax, eax%1$cjmp .exit%1$c%1$c.error:%1$cmov eax, 1%1$c%1$c.exit:%1$cpop r12%1$cpop rbx%1$cleave%1$cret%1$c&quot;</pre></details></td><td class="ex"><p>The copy of the whole file, like in Grace. It has <b>4 holes</b> that fprintf fills in:</p>
+<table class="mini"><tr><td><code>%1$c</code></td><td>10</td><td>line break</td></tr>
+<tr><td><code>%2$d</code></td><td>the counter</td><td>the number of the child</td></tr>
+<tr><td><code>%3$c</code></td><td>34</td><td>quote <code>"</code></td></tr>
+<tr><td><code>%4$s</code></td><td>this same text</td><td>the copy inside the copy</td></tr></table>
+<p><b>The new hole is <code>%2$d</code>.</b> It writes <code>%define I 4</code> in the child instead of <code>%define I 5</code>. That's the only difference between parent and child.</p>
+<p><b>Rule:</b> a <code>%</code> that is not a hole must be written twice (<code>%%</code>):</p>
+<table class="mini"><tr><td>in the code</td><td>inside <code>CODE</code></td></tr>
+<tr><td><code>%define</code></td><td><code>%%define</code></td></tr>
+<tr><td><code>Sully_%d.s</code></td><td><code>Sully_%%d.s</code></td></tr>
+<tr><td><code>Sully_%1$d</code></td><td><code>Sully_%%1$d</code></td></tr></table>
+<p>The text must match the code below <b>line by line, in the same order</b>.</p></td></tr>
+<tr id="en-s-9"><td class="n">9</td><td class="src"><code>%define I 5</code></td><td class="ex"><p>The counter. NASM replaces every <code>I</code> with <code>5</code> before assembling.</p>
+<p>It's written in the file, not stored in a variable. So to give the child a different number, we <b>write</b> a different number in its file.</p></td></tr>
+<tr id="en-s-10"><td class="n">10</td><td class="src"><details class="long"><summary><code>%define COMMAND &quot;nasm -f elf64 Sully_%1$d.s -o Sully_%1$d.o &amp;&amp; gcc Sully_%1$d.o -o Sully_%1$d &amp;&amp; ./S…</code></summary><pre class="full">%define COMMAND &quot;nasm -f elf64 Sully_%1$d.s -o Sully_%1$d.o &amp;&amp; gcc Sully_%1$d.o -o Sully_%1$d &amp;&amp; ./Sully_%1$d&quot;</pre></details></td><td class="ex"><p>The terminal command, with the number as a hole. For 4 it becomes:</p>
+<pre>nasm -f elf64 Sully_4.s -o Sully_4.o   ← assemble
+&amp;&amp; gcc Sully_4.o -o Sully_4           ← link
+&amp;&amp; ./Sully_4                          ← run</pre>
+<p><code>&amp;&amp;</code> = "only if the previous step worked".</p>
+<p><code>%1$d</code> appears five times, but they all use the same number, so we pass it only once.</p></td></tr>
+<tr id="en-s-12"><td class="n">12</td><td class="src"><code>section .bss</code></td><td class="ex"><p><b>New drawer:</b> <code>.bss</code> is memory we are <b>allowed to write</b> into. It starts full of zeros.</p>
+<p>We need it because sprintf writes its result somewhere, and <code>.rodata</code> is read-only.</p></td></tr>
+<tr id="en-s-13"><td class="n">13</td><td class="src"><code>filename: resb 20</code></td><td class="ex"><p><code>resb 20</code> = "<b>res</b>erve 20 <b>b</b>ytes", like <code>char filename[20];</code> in C. <code>"Sully_4.s"</code> plus its final 0 needs 10, so there's room.</p></td></tr>
+<tr id="en-s-14"><td class="n">14</td><td class="src"><code>command: resb 100</code></td><td class="ex"><p>The buffer for the command. The longest one, <code>nasm -f elf64 Sully_4.s -o Sully_4.o &amp;&amp; gcc Sully_4.o -o Sully_4 &amp;&amp; ./Sully_4</code>, is about 80 characters.</p></td></tr>
+<tr id="en-s-16"><td class="n">16</td><td class="src"><code>section .rodata</code></td><td class="ex"><p>Back to the read-only drawer for the fixed texts.</p></td></tr>
+<tr id="en-s-17"><td class="n">17</td><td class="src"><code>code_str: db CODE, 0</code></td><td class="ex"><p>The <code>CODE</code> text in memory, with its final 0. Same as Grace line 11.</p></td></tr>
+<tr id="en-s-18"><td class="n">18</td><td class="src"><code>fileformat: db &quot;Sully_%d.s&quot;, 0</code></td><td class="ex"><p>The format for the file name. <code>sprintf</code> replaces <code>%d</code> with the number in decimal, so 4 gives <code>"Sully_4.s"</code>.</p></td></tr>
+<tr id="en-s-19"><td class="n">19</td><td class="src"><code>filemode: db &quot;w&quot;, 0</code></td><td class="ex"><p>The mode for <code>fopen</code>: <code>"w"</code> = write. Same as Grace line 13.</p></td></tr>
+<tr id="en-s-20"><td class="n">20</td><td class="src"><code>commandformat: db COMMAND, 0</code></td><td class="ex"><p>The command format from line 10, in memory with its final 0.</p></td></tr>
+<tr id="en-s-22"><td class="n">22</td><td class="src"><code>section .text</code></td><td class="ex"><p>The code drawer.</p></td></tr>
+<tr id="en-s-23"><td class="n">23</td><td class="src"><code>main:</code></td><td class="ex"><p>The entry point. Like Grace, everything happens inside <code>main</code>. There's no macro here: <code>main</code> is written directly.</p></td></tr>
+<tr id="en-s-24"><td class="n">24</td><td class="src"><code>enter 0, 0</code></td><td class="ex"><p>Set up the frame, reserving <b>0</b> bytes. Grace used 8. Why the difference? Because of the 16-byte rule (idea 4):</p>
+<p><b><code>enter</code> number + 8 for each push</b> must be a multiple of 16.</p>
+<table class="mini"><tr><td>Grace: 1 push</td><td>8 + 8 = 16 ✓</td></tr>
+<tr><td>Sully: 2 pushes</td><td>0 + 16 = 16 ✓</td></tr></table></td></tr>
+<tr id="en-s-25"><td class="n">25</td><td class="src"><code>push rbx</code></td><td class="ex"><p>Save the caller's <code>rbx</code>. As in Grace, <code>rbx</code> will hold the <code>FILE *</code> through the fprintf and fclose calls.</p></td></tr>
+<tr id="en-s-26"><td class="n">26</td><td class="src"><code>push r12</code></td><td class="ex"><p>Save the caller's <code>r12</code>, because we're going to use it for the counter.</p>
+<p>Why <code>r12</code>? The counter has to survive several calls (sprintf, fopen, fprintf…). Those calls may change most registers, but not <code>rbx</code>, <code>rbp</code> or <code>r12</code>–<code>r15</code> (idea 6).</p></td></tr>
+<tr id="en-s-27"><td class="n">27</td><td class="src"><code>mov r12, I - 1</code></td><td class="ex"><p><code>r12</code> = 5 − 1 = <b>4</b>. Same as <code>int i = 5; i--;</code> in C. From here on, every number the program writes is 4.</p></td></tr>
+<tr id="en-s-28"><td class="n">28</td><td class="src"><code>test r12, r12</code></td><td class="ex"><p>Look at <code>r12</code> so the next line can ask "is it negative?". Like Grace line 22. (A <code>mov</code> alone doesn't do this.)</p></td></tr>
+<tr id="en-s-29"><td class="n">29</td><td class="src"><code>js .done</code></td><td class="ex"><p>If it's negative, jump to <code>.done</code> and do nothing. Same as <code>if (i &lt; 0) return (0);</code>.</p>
+<p>This is how the chain stops: in <code>Sully_0</code>, 0 − 1 = −1.</p></td></tr>
+<tr id="en-s-30"><td class="n">30</td><td class="src"><code>lea rdi, [rel filename]</code></td><td class="ex"><p>Preparing <code>sprintf(filename, "Sully_%d.s", r12)</code>. 1st argument: <b>where to write</b>, the 20-byte buffer from line 13.</p></td></tr>
+<tr id="en-s-31"><td class="n">31</td><td class="src"><code>lea rsi, [rel fileformat]</code></td><td class="ex"><p>2nd argument: the format from line 18.</p></td></tr>
+<tr id="en-s-32"><td class="n">32</td><td class="src"><code>mov rdx, r12</code></td><td class="ex"><p>3rd argument: the value for <code>%d</code>, the counter.</p></td></tr>
+<tr id="en-s-33"><td class="n">33</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p>Put 0 in <code>eax</code>, like before every printf-style call (Colleen line 28): "I'm not passing any decimal numbers".</p></td></tr>
+<tr id="en-s-34"><td class="n">34</td><td class="src"><code>call sprintf wrt ..plt</code></td><td class="ex"><p>After this call, the buffer holds <code>"Sully_4.s"</code> and its final 0.</p></td></tr>
+<tr id="en-s-35"><td class="n">35</td><td class="src"><code>lea rdi, [rel filename]</code></td><td class="ex"><p>Now the same buffer is the 1st argument of <code>fopen</code>. From here to line 40 it's Grace lines 19–24, except the file name was built at run time.</p></td></tr>
+<tr id="en-s-36"><td class="n">36</td><td class="src"><code>lea rsi, [rel filemode]</code></td><td class="ex"><p>2nd argument: <code>"w"</code>.</p></td></tr>
+<tr id="en-s-37"><td class="n">37</td><td class="src"><code>call fopen wrt ..plt</code></td><td class="ex"><p>Creates <code>Sully_4.s</code>. The <code>FILE *</code> comes back in <code>rax</code>, NULL if it failed.</p></td></tr>
+<tr id="en-s-38"><td class="n">38</td><td class="src"><code>test rax, rax</code></td><td class="ex"><p>NULL check, like Grace line 22.</p></td></tr>
+<tr id="en-s-39"><td class="n">39</td><td class="src"><code>jz .error</code></td><td class="ex"><p>If fopen failed, go to <code>.error</code> (line 65), which returns 1.</p></td></tr>
+<tr id="en-s-40"><td class="n">40</td><td class="src"><code>mov rbx, rax</code></td><td class="ex"><p>Keep the <code>FILE *</code> in <code>rbx</code>, which survives the next calls. <code>rax</code> doesn't: fprintf returns the number of characters it printed in it.</p></td></tr>
+<tr id="en-s-41"><td class="n">41</td><td class="src"><code>mov rdi, rbx</code></td><td class="ex"><p>Preparing <code>fprintf(file, CODE, 10, r12, 34, CODE)</code>. 1st argument: the file.</p></td></tr>
+<tr id="en-s-42"><td class="n">42</td><td class="src"><code>lea rsi, [rel code_str]</code></td><td class="ex"><p>2nd argument: the format, the copy of the file.</p></td></tr>
+<tr id="en-s-43"><td class="n">43</td><td class="src"><code>mov rdx, 10</code></td><td class="ex"><p>Format argument 1 (<code>%1$c</code>): 10, line break.</p></td></tr>
+<tr id="en-s-44"><td class="n">44</td><td class="src"><code>mov rcx, r12</code></td><td class="ex"><p>Format argument 2 (<code>%2$d</code>): the counter. This is the number written into the child's <code>%define I</code> line.</p></td></tr>
+<tr id="en-s-45"><td class="n">45</td><td class="src"><code>mov r8, 34</code></td><td class="ex"><p>Format argument 3 (<code>%3$c</code>): 34, quote.</p></td></tr>
+<tr id="en-s-46"><td class="n">46</td><td class="src"><code>lea r9, [rel code_str]</code></td><td class="ex"><p>Format argument 4 (<code>%4$s</code>): the text again, to fill the hole in <code>%define CODE</code>.</p>
+<p>Only <b>6 arguments</b> fit in registers (<code>rdi rsi rdx rcx r8 r9</code>), and this call uses all 6. That's why there's no tab (9) like in the C version.</p></td></tr>
+<tr id="en-s-47"><td class="n">47</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p><code>al</code> = 0 for fprintf, same as line 33.</p></td></tr>
+<tr id="en-s-48"><td class="n">48</td><td class="src"><code>call fprintf wrt ..plt</code></td><td class="ex"><p>Writes the child's whole source into <code>Sully_4.s</code>.</p></td></tr>
+<tr id="en-s-49"><td class="n">49</td><td class="src"><code>mov rdi, rbx</code></td><td class="ex"><p>Argument for fclose: the file, from <code>rbx</code>.</p></td></tr>
+<tr id="en-s-50"><td class="n">50</td><td class="src"><code>call fclose wrt ..plt</code></td><td class="ex"><p>Close the file, so all the text is really saved <b>before</b> nasm reads it.</p></td></tr>
+<tr id="en-s-51"><td class="n">51</td><td class="src"><code>lea rdi, [rel command]</code></td><td class="ex"><p>Preparing <code>sprintf(command, COMMAND, r12)</code>, the same pattern as lines 30–34. 1st argument: the 100-byte buffer.</p></td></tr>
+<tr id="en-s-52"><td class="n">52</td><td class="src"><code>lea rsi, [rel commandformat]</code></td><td class="ex"><p>2nd argument: the command format from line 20.</p></td></tr>
+<tr id="en-s-53"><td class="n">53</td><td class="src"><code>mov rdx, r12</code></td><td class="ex"><p>3rd argument: the counter, <b>once</b>. All five <code>%1$d</code> read this same value.</p></td></tr>
+<tr id="en-s-54"><td class="n">54</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p><code>al</code> = 0 again.</p></td></tr>
+<tr id="en-s-55"><td class="n">55</td><td class="src"><code>call sprintf wrt ..plt</code></td><td class="ex"><p>Now the buffer holds the full command for <code>Sully_4</code>.</p></td></tr>
+<tr id="en-s-56"><td class="n">56</td><td class="src"><code>lea rdi, [rel command]</code></td><td class="ex"><p>The only argument of <code>system</code>: the command text. <code>rdi</code> has to be set again, because sprintf may have changed it.</p></td></tr>
+<tr id="en-s-57"><td class="n">57</td><td class="src"><code>call system wrt ..plt</code></td><td class="ex"><p>Run the command and wait for it.</p>
+<p>No <code>xor eax, eax</code> here: that's only for functions like printf, and <code>system</code> isn't one.</p></td></tr>
+<tr id="en-s-58"><td class="n">58</td><td class="src"><code>test eax, eax</code></td><td class="ex"><p>Did it return 0? We check <code>eax</code> and not <code>rax</code> because <code>system</code> returns an <code>int</code> (32 bits).</p></td></tr>
+<tr id="en-s-59"><td class="n">59</td><td class="src"><code>jnz .error</code></td><td class="ex"><p>Not 0 → something failed → go to <code>.error</code>, which returns 1.</p>
+<p>Why not return what <code>system</code> gave us? Because a failure 1 comes back as <b>256</b>, and an exit code only keeps numbers 0–255: 256 turns into <b>0</b>, "success". Returning 1 avoids that.</p></td></tr>
+<tr id="en-s-61"><td class="n">61</td><td class="src"><code>.done:</code></td><td class="ex"><p>Two ways to get here: the jump from line 29 (counter below 0, nothing to do) or falling through from line 59 (everything worked).</p></td></tr>
+<tr id="en-s-62"><td class="n">62</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p>Return value 0: <code>return (0);</code>.</p></td></tr>
+<tr id="en-s-63"><td class="n">63</td><td class="src"><code>jmp .exit</code></td><td class="ex"><p>Jump over <code>.error</code>, or its <code>mov eax, 1</code> would overwrite the 0.</p></td></tr>
+<tr id="en-s-65"><td class="n">65</td><td class="src"><code>.error:</code></td><td class="ex"><p>The error path, from line 39 (fopen failed) or line 59 (the command failed).</p></td></tr>
+<tr id="en-s-66"><td class="n">66</td><td class="src"><code>mov eax, 1</code></td><td class="ex"><p>Return value 1. There's no jump after it: the CPU just continues into <code>.exit</code> on the next line.</p></td></tr>
+<tr id="en-s-68"><td class="n">68</td><td class="src"><code>.exit:</code></td><td class="ex"><p><b>The shared exit.</b> Every path ends here, so the cleanup is written only once.</p>
+<p>Every path <b>must</b> restore <code>r12</code>, because line 27 changes it before any jump.</p></td></tr>
+<tr id="en-s-69"><td class="n">69</td><td class="src"><code>pop r12</code></td><td class="ex"><p>Give the caller its <code>r12</code> back. Pops go in <b>reverse order</b> of the pushes: <code>r12</code> went in last, so it comes out first.</p></td></tr>
+<tr id="en-s-70"><td class="n">70</td><td class="src"><code>pop rbx</code></td><td class="ex"><p>Then <code>rbx</code>.</p></td></tr>
+<tr id="en-s-71"><td class="n">71</td><td class="src"><code>leave</code></td><td class="ex"><p>Undo the <code>enter</code>. <code>leave</code> only restores <code>rbp</code>, so <code>rbx</code> and <code>r12</code> needed their own pops.</p></td></tr>
+<tr id="en-s-72"><td class="n">72</td><td class="src"><code>ret</code></td><td class="ex"><p>Return to the C library with 0 or 1. If this is a child, that number is what its parent's <code>system</code> receives on line 57.</p></td></tr></table>
+</section>
+</div>
+<div class="lang" id="lang-es" lang="es" hidden>
+<h1>Colleen.s, Grace.s y Sully.s, línea a línea</h1>
+<p class="lede">Cada línea de código de los tres archivos, con lo que hace y <b>por qué está ahí</b>. Las líneas vacías no se explican, pero recuerda que el quine también tiene que reproducirlas: por eso los números de línea saltan. El código de esta página se lee de los propios archivos, así que coincide exactamente. Empieza por las 8 ideas de abajo: las explicaciones de cada línea hacen referencia a ellas todo el rato.</p>
+<nav><a href="#es-basics">Las 8 ideas</a><a href="#es-colleen">Colleen.s</a><a href="#es-grace">Grace.s</a><a href="#es-sully">Sully.s</a></nav>
+<section id="es-basics"><h2>Lee esto primero: 8 ideas de las que depende todo lo demás</h2>
+<div class="cards">
+<div class="card"><h3>1. Registros: las cajitas de la CPU</h3>
+<p>La CPU tiene 16 cajitas llamadas <b>registros</b>. Cada una guarda un número. Sus nombres: <code>rax rbx rcx rdx rsi rdi rbp rsp r8 … r15</code>.</p>
+<p><code>eax</code> es la mitad baja de <code>rax</code>, y <code>al</code> su último byte. Escribir en <code>eax</code> también pone a 0 la mitad alta de <code>rax</code>.</p>
+<p><code>rsp</code> siempre apunta a la cima de la pila (idea 4).</p></div>
+
+<div class="card"><h3>2. Memoria, direcciones y etiquetas</h3>
+<p>La memoria es una fila larguísima de cajas numeradas de 1 byte. El número de una caja es su <b>dirección</b>.</p>
+<p>Un texto se guarda con una letra por caja, y termina con una caja que tiene <b>0</b>.</p>
+<p>Una <b>etiqueta</b> (<code>main:</code>, <code>code_str:</code>) es solo un nombre para una dirección. No ocupa espacio y no hace nada por sí sola.</p></div>
+
+<div class="card"><h3>3. Secciones: cajones</h3>
+<table class="mini"><tr><td><code>.text</code></td><td>código: se puede ejecutar, no escribir</td></tr>
+<tr><td><code>.rodata</code></td><td>texto fijo: solo se puede leer</td></tr>
+<tr><td><code>.bss</code></td><td>memoria en la que se puede escribir (Sully)</td></tr></table></div>
+
+<div class="card"><h3>4. La pila: una pila de platos</h3>
+<p><code>push x</code> pone un valor encima. <code>pop x</code> quita el de arriba. El último que entra es el primero que sale, así que las cosas siempre se deshacen en <b>orden inverso</b>.</p>
+<p><b>La regla de los 16 bytes:</b> cuando haces <code>call</code> a una función de C, <code>rsp</code> tiene que ser múltiplo de 16, o algunas funciones petan. Comprobación fácil para <code>main</code>:</p>
+<p><b>número del <code>enter</code> + 8 por cada push = múltiplo de 16</b></p></div>
+
+<div class="card"><h3>5. call, ret y saltos</h3>
+<p><code>call f</code> = ve a <code>f</code>, y recuerda dónde volver.</p>
+<p><code>ret</code> = vuelve allí.</p>
+<p><code>jmp</code>, <code>jz</code>, <code>jnz</code>, <code>js</code> = solo ve a otro sitio. No hay vuelta.</p></div>
+
+<div class="card"><h3>6. Las reglas para llamar a funciones de C</h3>
+<table class="mini">
+<tr><td>argumentos 1 a 6</td><td><code>rdi rsi rdx rcx r8 r9</code>, en este orden</td></tr>
+<tr><td>resultado</td><td><code>rax</code> (<code>eax</code> para un <code>int</code>)</td></tr>
+<tr><td>una llamada los puede cambiar</td><td><code>rax rcx rdx rsi rdi r8–r11</code></td></tr>
+<tr><td>sobreviven a una llamada</td><td><code>rbx rbp r12–r15</code>. Si usas uno, guárdalo antes y devuélvelo al final.</td></tr>
+<tr><td>funciones con <code>...</code> (printf…)</td><td>antes, <code>xor eax, eax</code>: "no paso números decimales"</td></tr>
+</table></div>
+
+<div class="card"><h3>7. <code>rel</code> y <code>wrt ..plt</code></h3>
+<p>Linux carga el programa en una <b>dirección distinta</b> cada vez que se ejecuta. Así que el código no puede usar direcciones fijas:</p>
+<ul><li><code>lea rdi, [rel code_str]</code> = "la dirección de <code>code_str</code>, contando desde aquí".</li>
+<li><code>call printf wrt ..plt</code> = "llama a printf a través de la tabla que rellena el sistema al arrancar".</li></ul>
+<p>Tus propias funciones (<code>printAll</code>) no necesitan ninguna de las dos cosas.</p></div>
+
+<div class="card"><h3>8. El truco del quine</h3>
+<p>Guarda <b>una</b> copia del código como texto, con huecos. Dale ese texto a printf <b>dos veces</b>:</p>
+<ul><li>como <b>formato</b>: printf lo imprime, rellenando los huecos;</li>
+<li>como valor de un hueco (<code>%3$s</code>): printf pega ahí el texto tal cual.</li></ul>
+<p><code>%1$c</code> = "el 1er valor, como carácter". El número dice qué valor, así que un valor se puede usar muchas veces.</p></div>
+</div></section>
+<section id="es-colleen">
+<h2>Colleen.s: imprime su propio código por pantalla</h2>
+<p class="lede">El plan: <code>main</code> llama a <code>printAll</code>, que llama a <code>printf(code_str, 10, 34, code_str)</code>. Ese único printf imprime el archivo entero. Haz clic en la línea 9, la larga, para verla completa.</p>
+<table class="lines"><tr id="es-c-1"><td class="n">1</td><td class="src"><code>; outside comment</code></td><td class="ex"><p>Un <b>comentario</b>: NASM ignora todo lo que va después de <code>;</code>. El subject pide un comentario fuera de <code>main</code>.</p></td></tr>
+<tr id="es-c-3"><td class="n">3</td><td class="src"><code>NL equ 10</code></td><td class="ex"><p>Le pone nombre a un número: <code>NL</code> significa 10, el código del <b>salto de línea</b>.</p></td></tr>
+<tr id="es-c-4"><td class="n">4</td><td class="src"><code>QT equ 34</code></td><td class="ex"><p><code>QT</code> significa 34, el código de las <b>comillas</b> <code>"</code>.</p></td></tr>
+<tr id="es-c-6"><td class="n">6</td><td class="src"><code>extern printf</code></td><td class="ex"><p><code>printf</code> no está en este archivo, está en la librería de C. <code>extern</code> le dice a NASM: "existe, en otro sitio".</p></td></tr>
+<tr id="es-c-8"><td class="n">8</td><td class="src"><code>section .rodata</code></td><td class="ex"><p>El cajón de solo lectura (idea 3). Aquí va el texto.</p></td></tr>
+<tr id="es-c-9"><td class="n">9</td><td class="src"><details class="long"><summary><code>code_str: db &quot;; outside comment%1$c%1$cNL equ 10%1$cQT equ 34%1$c%1$cextern printf%1$c%1$csection .r…</code></summary><pre class="full">code_str: db &quot;; outside comment%1$c%1$cNL equ 10%1$cQT equ 34%1$c%1$cextern printf%1$c%1$csection .rodata%1$ccode_str: db %2$c%3$s%2$c, 0%1$c%1$csection .text%1$cglobal main%1$c%1$cmain:%1$c; inside comment%1$center 0, 0%1$ccall printAll%1$cleave%1$cxor eax, eax%1$cret%1$c%1$cprintAll:%1$center 0, 0%1$clea rdi, [rel code_str]%1$cmov rsi, NL%1$cmov rdx, QT%1$clea rcx, [rel code_str]%1$cxor eax, eax%1$ccall printf wrt ..plt%1$cleave%1$cret%1$c&quot;, 0</pre></details></td><td class="ex"><p>La copia del archivo entero, escrita como formato de printf, con un 0 al final (idea 2). Tiene 3 huecos:</p>
+<table class="mini"><tr><td><code>%1$c</code></td><td>10</td><td>salto de línea</td></tr>
+<tr><td><code>%2$c</code></td><td>34</td><td>comillas <code>"</code></td></tr>
+<tr><td><code>%3$s</code></td><td>este mismo texto</td><td>la copia dentro de la copia</td></tr></table>
+<p>¿Por qué huecos para los saltos de línea y las comillas? Un texto entre <code>"</code> no puede llevar un salto de línea de verdad ni otras <code>"</code>.</p></td></tr>
+<tr id="es-c-11"><td class="n">11</td><td class="src"><code>section .text</code></td><td class="ex"><p>El cajón del código.</p></td></tr>
+<tr id="es-c-12"><td class="n">12</td><td class="src"><code>global main</code></td><td class="ex"><p>Hace <code>main</code> visible fuera de este archivo, para que la librería de C pueda arrancar el programa desde ahí.</p></td></tr>
+<tr id="es-c-14"><td class="n">14</td><td class="src"><code>main:</code></td><td class="ex"><p>El programa empieza aquí.</p></td></tr>
+<tr id="es-c-15"><td class="n">15</td><td class="src"><code>; inside comment</code></td><td class="ex"><p>El segundo comentario que pide el subject, dentro de <code>main</code>.</p></td></tr>
+<tr id="es-c-16"><td class="n">16</td><td class="src"><code>enter 0, 0</code></td><td class="ex"><p>Prepara el espacio de <code>main</code> en la pila. Es lo mismo que:</p>
+<pre>push rbp
+mov  rbp, rsp</pre>
+<p>Regla de los 16 bytes (idea 4): 0 + ningún push = 0 ✓.</p></td></tr>
+<tr id="es-c-17"><td class="n">17</td><td class="src"><code>call printAll</code></td><td class="ex"><p>Ve a <code>printAll</code> (línea 22), y vuelve aquí cuando termine.</p></td></tr>
+<tr id="es-c-18"><td class="n">18</td><td class="src"><code>leave</code></td><td class="ex"><p>Deshace el <code>enter</code>. Es lo mismo que:</p>
+<pre>mov rsp, rbp
+pop rbp</pre></td></tr>
+<tr id="es-c-19"><td class="n">19</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p><code>eax</code> = 0. El resultado va en <code>eax</code>, así que esto es <code>return (0);</code>.</p></td></tr>
+<tr id="es-c-20"><td class="n">20</td><td class="src"><code>ret</code></td><td class="ex"><p>Vuelve a la librería de C, que termina el programa con código de salida 0.</p></td></tr>
+<tr id="es-c-22"><td class="n">22</td><td class="src"><code>printAll:</code></td><td class="ex"><p>La segunda función. El subject pide una además de <code>main</code>.</p></td></tr>
+<tr id="es-c-23"><td class="n">23</td><td class="src"><code>enter 0, 0</code></td><td class="ex"><p>Igual que la línea 16, para <code>printAll</code>.</p></td></tr>
+<tr id="es-c-24"><td class="n">24</td><td class="src"><code>lea rdi, [rel code_str]</code></td><td class="ex"><p>De aquí a la línea 27: los argumentos de <code>printf(code_str, 10, 34, code_str)</code>.</p><p>1er argumento: la <b>dirección</b> del texto, usado como formato. <code>lea</code> calcula una dirección sin leer lo que hay en ella.</p></td></tr>
+<tr id="es-c-25"><td class="n">25</td><td class="src"><code>mov rsi, NL</code></td><td class="ex"><p>2º argumento: 10, para <code>%1$c</code>.</p></td></tr>
+<tr id="es-c-26"><td class="n">26</td><td class="src"><code>mov rdx, QT</code></td><td class="ex"><p>3er argumento: 34, para <code>%2$c</code>.</p></td></tr>
+<tr id="es-c-27"><td class="n">27</td><td class="src"><code>lea rcx, [rel code_str]</code></td><td class="ex"><p>4º argumento: el texto <b>otra vez</b>, para <code>%3$s</code>.</p></td></tr>
+<tr id="es-c-28"><td class="n">28</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p><code>eax</code> = 0 antes de printf: "no paso números decimales" (idea 6).</p></td></tr>
+<tr id="es-c-29"><td class="n">29</td><td class="src"><code>call printf wrt ..plt</code></td><td class="ex"><p>Imprime el archivo entero. <code>wrt ..plt</code>: mira la idea 7.</p></td></tr>
+<tr id="es-c-30"><td class="n">30</td><td class="src"><code>leave</code></td><td class="ex"><p>Deshace el <code>enter</code> de <code>printAll</code>.</p></td></tr>
+<tr id="es-c-31"><td class="n">31</td><td class="src"><code>ret</code></td><td class="ex"><p>Vuelve a <code>main</code>, línea 18.</p></td></tr></table>
+</section>
+<section id="es-grace">
+<h2>Grace.s: escribe su propio código en Grace_kid.s</h2>
+<p class="lede">El plan: tres macros (<code>FILENAME</code>, <code>CODE</code>, <code>CLONE</code>), un comentario, ninguna función aparte de <code>main</code>. <code>main</code> solo existe cuando se expande la macro <code>CLONE</code> en la última línea. Hace <code>fopen</code> → <code>fprintf</code> → <code>fclose</code>, y devuelve 1 si fopen falla.</p>
+<table class="lines"><tr id="es-g-1"><td class="n">1</td><td class="src"><code>extern fprintf</code></td><td class="ex"><p><code>fprintf</code> es como printf, pero escribe <b>en un archivo</b>. Su 1er argumento dice en cuál.</p></td></tr>
+<tr id="es-g-2"><td class="n">2</td><td class="src"><code>extern fopen</code></td><td class="ex"><p><code>fopen</code> abre un archivo (o lo crea) y devuelve un <code>FILE *</code> para usarlo. Si falla, devuelve NULL (0).</p></td></tr>
+<tr id="es-g-3"><td class="n">3</td><td class="src"><code>extern fclose</code></td><td class="ex"><p><code>fclose</code> cierra el archivo, y se asegura de que todo lo escrito quede guardado de verdad.</p></td></tr>
+<tr id="es-g-4"><td class="n">4</td><td class="src"><code>global main</code></td><td class="ex"><p>Hace <code>main</code> visible para la librería de C, como en Colleen.</p></td></tr>
+<tr id="es-g-6"><td class="n">6</td><td class="src"><code>%define FILENAME &quot;Grace_kid.s&quot;</code></td><td class="ex"><p><b>Macro 1 de 3.</b> <code>%define</code> es buscar y reemplazar, antes de ensamblar: cada <code>FILENAME</code> se convierte en <code>"Grace_kid.s"</code>.</p></td></tr>
+<tr id="es-g-7"><td class="n">7</td><td class="src"><details class="long"><summary><code>%define CODE &quot;extern fprintf%1$cextern fopen%1$cextern fclose%1$cglobal main%1$c%1$c%%define FILENAM…</code></summary><pre class="full">%define CODE &quot;extern fprintf%1$cextern fopen%1$cextern fclose%1$cglobal main%1$c%1$c%%define FILENAME %2$cGrace_kid.s%2$c%1$c%%define CODE %2$c%3$s%2$c%1$c%%macro CLONE 0%1$c%1$csection .rodata%1$ccode_str: db CODE, 0%1$cfilename: db FILENAME, 0%1$cfilemode: db %2$cw%2$c, 0%1$c%1$csection .text%1$cmain:%1$center 8, 0%1$cpush rbx%1$clea rdi, [rel filename]%1$clea rsi, [rel filemode]%1$ccall fopen wrt ..plt%1$ctest rax, rax%1$cjz .error%1$cmov rbx, rax%1$cmov rdi, rbx%1$clea rsi, [rel code_str]%1$cmov rdx, 10%1$cmov rcx, 34%1$clea r8, [rel code_str]%1$cxor eax, eax%1$ccall fprintf wrt ..plt%1$cmov rdi, rbx%1$ccall fclose wrt ..plt%1$cxor eax, eax%1$cpop rbx%1$cleave%1$cret%1$c%1$c.error:%1$cmov eax, 1%1$cleave%1$cret%1$c%1$c%%endmacro%1$c; now we run the magic%1$cCLONE%1$c&quot;</pre></details></td><td class="ex"><p><b>Macro 2 de 3.</b> La copia del archivo entero, como la línea 9 de Colleen. 3 huecos:</p>
+<table class="mini"><tr><td><code>%1$c</code></td><td>10</td><td>salto de línea</td></tr>
+<tr><td><code>%2$c</code></td><td>34</td><td>comillas <code>"</code></td></tr>
+<tr><td><code>%3$s</code></td><td>este mismo texto</td><td>la copia dentro de la copia</td></tr></table>
+<p><b>Regla:</b> un <code>%</code> que no es un hueco se escribe dos veces: <code>%%define</code>, <code>%%macro</code>, <code>%%endmacro</code>. printf convierte <code>%%</code> en un solo <code>%</code>.</p></td></tr>
+<tr id="es-g-8"><td class="n">8</td><td class="src"><code>%macro CLONE 0</code></td><td class="ex"><p><b>Macro 3 de 3.</b> Una macro de varias líneas llamada <code>CLONE</code>. Todo hasta <code>%endmacro</code> (línea 44) es su cuerpo. El <code>0</code> significa que no recibe argumentos. Escribir <code>CLONE</code> (línea 46) pega ahí el cuerpo.</p></td></tr>
+<tr id="es-g-10"><td class="n">10</td><td class="src"><code>section .rodata</code></td><td class="ex"><p>El cajón de solo lectura.</p></td></tr>
+<tr id="es-g-11"><td class="n">11</td><td class="src"><code>code_str: db CODE, 0</code></td><td class="ex"><p>NASM cambia <code>CODE</code> por el texto largo. Ahora el texto está en memoria, con un 0 al final.</p></td></tr>
+<tr id="es-g-12"><td class="n">12</td><td class="src"><code>filename: db FILENAME, 0</code></td><td class="ex"><p>Lo mismo para el nombre: <code>filename: db "Grace_kid.s", 0</code>.</p></td></tr>
+<tr id="es-g-13"><td class="n">13</td><td class="src"><code>filemode: db &quot;w&quot;, 0</code></td><td class="ex"><p>El modo para fopen: <code>"w"</code> = escribir. Crea el archivo, o lo vacía si ya existe.</p></td></tr>
+<tr id="es-g-15"><td class="n">15</td><td class="src"><code>section .text</code></td><td class="ex"><p>El cajón del código.</p></td></tr>
+<tr id="es-g-16"><td class="n">16</td><td class="src"><code>main:</code></td><td class="ex"><p>El programa empieza aquí. Es la única función: el subject no permite otras.</p></td></tr>
+<tr id="es-g-17"><td class="n">17</td><td class="src"><code>enter 8, 0</code></td><td class="ex"><p>Prepara la pila, más <b>8 bytes</b> que nunca se usan. Solo están por la regla de los 16 bytes (idea 4):</p>
+<p>8 + 8 (1 push) = 16 ✓</p></td></tr>
+<tr id="es-g-18"><td class="n">18</td><td class="src"><code>push rbx</code></td><td class="ex"><p>Guarda el <code>rbx</code> de quien nos llamó. Vamos a usar <code>rbx</code> para guardar el archivo, porque <code>rbx</code> sobrevive a las llamadas (idea 6). Lo devolvemos en la línea 35.</p></td></tr>
+<tr id="es-g-19"><td class="n">19</td><td class="src"><code>lea rdi, [rel filename]</code></td><td class="ex"><p>1er argumento de fopen: la dirección de <code>"Grace_kid.s"</code>.</p></td></tr>
+<tr id="es-g-20"><td class="n">20</td><td class="src"><code>lea rsi, [rel filemode]</code></td><td class="ex"><p>2º argumento: la dirección de <code>"w"</code>.</p></td></tr>
+<tr id="es-g-21"><td class="n">21</td><td class="src"><code>call fopen wrt ..plt</code></td><td class="ex"><p>Abre el archivo. El resultado vuelve en <code>rax</code>: un <code>FILE *</code>, o 0 si ha fallado.</p></td></tr>
+<tr id="es-g-22"><td class="n">22</td><td class="src"><code>test rax, rax</code></td><td class="ex"><p>Mira <code>rax</code>, para que la línea siguiente pueda preguntar "¿es 0?".</p></td></tr>
+<tr id="es-g-23"><td class="n">23</td><td class="src"><code>jz .error</code></td><td class="ex"><p>Si es 0 (fopen ha fallado), ve a <code>.error</code> (línea 39).</p></td></tr>
+<tr id="es-g-24"><td class="n">24</td><td class="src"><code>mov rbx, rax</code></td><td class="ex"><p>Guarda el archivo en <code>rbx</code>. Las siguientes llamadas machacarán <code>rax</code>, pero no <code>rbx</code>.</p></td></tr>
+<tr id="es-g-25"><td class="n">25</td><td class="src"><code>mov rdi, rbx</code></td><td class="ex"><p>De aquí a la línea 29: <code>fprintf(file, code_str, 10, 34, code_str)</code>. 1er argumento: el archivo.</p></td></tr>
+<tr id="es-g-26"><td class="n">26</td><td class="src"><code>lea rsi, [rel code_str]</code></td><td class="ex"><p>2º argumento: el texto, usado como formato.</p></td></tr>
+<tr id="es-g-27"><td class="n">27</td><td class="src"><code>mov rdx, 10</code></td><td class="ex"><p>10, para <code>%1$c</code>.</p></td></tr>
+<tr id="es-g-28"><td class="n">28</td><td class="src"><code>mov rcx, 34</code></td><td class="ex"><p>34, para <code>%2$c</code>.</p></td></tr>
+<tr id="es-g-29"><td class="n">29</td><td class="src"><code>lea r8, [rel code_str]</code></td><td class="ex"><p>El texto otra vez, para <code>%3$s</code>.</p></td></tr>
+<tr id="es-g-30"><td class="n">30</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p><code>eax</code> = 0 antes de fprintf (idea 6).</p></td></tr>
+<tr id="es-g-31"><td class="n">31</td><td class="src"><code>call fprintf wrt ..plt</code></td><td class="ex"><p>Escribe el archivo entero en <code>Grace_kid.s</code>.</p></td></tr>
+<tr id="es-g-32"><td class="n">32</td><td class="src"><code>mov rdi, rbx</code></td><td class="ex"><p>Argumento de fclose: el archivo, cogido otra vez de <code>rbx</code>. <code>rdi</code> puede haber cambiado dentro de fprintf.</p></td></tr>
+<tr id="es-g-33"><td class="n">33</td><td class="src"><code>call fclose wrt ..plt</code></td><td class="ex"><p>Cierra el archivo.</p></td></tr>
+<tr id="es-g-34"><td class="n">34</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p><code>return (0);</code></p></td></tr>
+<tr id="es-g-35"><td class="n">35</td><td class="src"><code>pop rbx</code></td><td class="ex"><p>Devuelve el <code>rbx</code> de quien nos llamó. Va antes del <code>leave</code>, porque el <code>push rbx</code> fue después del <code>enter</code> (orden inverso, idea 4).</p></td></tr>
+<tr id="es-g-36"><td class="n">36</td><td class="src"><code>leave</code></td><td class="ex"><p>Deshace el <code>enter</code>.</p></td></tr>
+<tr id="es-g-37"><td class="n">37</td><td class="src"><code>ret</code></td><td class="ex"><p>Vuelve a la librería de C: código de salida 0.</p></td></tr>
+<tr id="es-g-39"><td class="n">39</td><td class="src"><code>.error:</code></td><td class="ex"><p>El camino de error, desde la línea 23. El punto la convierte en una etiqueta <b>dentro</b> de <code>main</code>.</p>
+<p>¿Por qué aquí no hay <code>pop rbx</code>? En este camino <code>rbx</code> nunca cambió (la línea 24 no se ejecutó), así que no hay nada que devolver. <code>leave</code> arregla la pila.</p></td></tr>
+<tr id="es-g-40"><td class="n">40</td><td class="src"><code>mov eax, 1</code></td><td class="ex"><p><code>return (1);</code>: "algo ha ido mal".</p></td></tr>
+<tr id="es-g-41"><td class="n">41</td><td class="src"><code>leave</code></td><td class="ex"><p>Deshace el <code>enter</code>.</p></td></tr>
+<tr id="es-g-42"><td class="n">42</td><td class="src"><code>ret</code></td><td class="ex"><p>Vuelve a la librería de C: código de salida 1.</p></td></tr>
+<tr id="es-g-44"><td class="n">44</td><td class="src"><code>%endmacro</code></td><td class="ex"><p>Fin del cuerpo de <code>CLONE</code>. Hasta aquí, las líneas 8–44 son solo una receta: todavía no hay nada en el programa.</p></td></tr>
+<tr id="es-g-45"><td class="n">45</td><td class="src"><code>; now we run the magic</code></td><td class="ex"><p>El único comentario que el subject permite aquí. También está en el texto, así que aparece en <code>Grace_kid.s</code>.</p></td></tr>
+<tr id="es-g-46"><td class="n">46</td><td class="src"><code>CLONE</code></td><td class="ex"><p><b>Usar la macro.</b> NASM pega aquí las líneas 9–43. Aquí es donde se crean de verdad los datos y <code>main</code>. <code>CLONE</code> tiene que ir sola en su línea.</p></td></tr></table>
+</section>
+<section id="es-sully">
+<h2>Sully.s: escribe y ejecuta una copia de sí mismo con un número menor</h2>
+<p class="lede">El plan: el contador está en el fuente (<code>%define I 5</code>). El programa construye el nombre <code>Sully_4.s</code> con <code>sprintf</code>, escribe ahí su propio fuente con <code>I</code> uno menos, y luego lo ensambla, lo enlaza y lo ejecuta con <code>system</code>. Cada hijo hace lo mismo, hasta <code>Sully_0</code>, que para. Devuelve 1 si algo de la cadena falla.</p>
+<table class="lines"><tr id="es-s-1"><td class="n">1</td><td class="src"><code>extern fprintf</code></td><td class="ex"><p>Igual que en Grace: <code>fprintf</code> escribe texto con formato <b>en un archivo</b>.</p></td></tr>
+<tr id="es-s-2"><td class="n">2</td><td class="src"><code>extern sprintf</code></td><td class="ex"><p><b>Nuevo:</b> <code>sprintf</code> es como <code>printf</code>, pero el resultado va a <b>memoria</b> en vez de a la pantalla.</p>
+<p>Lo usamos para construir textos con un número dentro, como <code>"Sully_4.s"</code>. El ensamblador no sabe unir textos por sí solo.</p></td></tr>
+<tr id="es-s-3"><td class="n">3</td><td class="src"><code>extern fopen</code></td><td class="ex"><p>Igual que en Grace: abre (crea) un archivo y devuelve un <code>FILE *</code>.</p></td></tr>
+<tr id="es-s-4"><td class="n">4</td><td class="src"><code>extern fclose</code></td><td class="ex"><p>Igual que en Grace: cierra el archivo y <b>vuelca</b> lo que fprintf dejó en el buffer.</p></td></tr>
+<tr id="es-s-5"><td class="n">5</td><td class="src"><code>extern system</code></td><td class="ex"><p><b>Nuevo:</b> <code>system("...")</code> ejecuta un comando de terminal, igual que si lo escribieras tú. <b>Espera</b> hasta que el comando termina.</p>
+<p>Lo usamos para ensamblar, enlazar y ejecutar al hijo.</p></td></tr>
+<tr id="es-s-6"><td class="n">6</td><td class="src"><code>global main</code></td><td class="ex"><p>Hace <code>main</code> visible para el código de arranque de la librería de C. Igual que la línea 4 de Grace.</p></td></tr>
+<tr id="es-s-8"><td class="n">8</td><td class="src"><details class="long"><summary><code>%define CODE &quot;extern fprintf%1$cextern sprintf%1$cextern fopen%1$cextern fclose%1$cextern system%1$c…</code></summary><pre class="full">%define CODE &quot;extern fprintf%1$cextern sprintf%1$cextern fopen%1$cextern fclose%1$cextern system%1$cglobal main%1$c%1$c%%define CODE %3$c%4$s%3$c%1$c%%define I %2$d%1$c%%define COMMAND %3$cnasm -f elf64 Sully_%%1$d.s -o Sully_%%1$d.o &amp;&amp; gcc Sully_%%1$d.o -o Sully_%%1$d &amp;&amp; ./Sully_%%1$d%3$c%1$c%1$csection .bss%1$cfilename: resb 20%1$ccommand: resb 100%1$c%1$csection .rodata%1$ccode_str: db CODE, 0%1$cfileformat: db %3$cSully_%%d.s%3$c, 0%1$cfilemode: db %3$cw%3$c, 0%1$ccommandformat: db COMMAND, 0%1$c%1$csection .text%1$cmain:%1$center 0, 0%1$cpush rbx%1$cpush r12%1$cmov r12, I - 1%1$ctest r12, r12%1$cjs .done%1$clea rdi, [rel filename]%1$clea rsi, [rel fileformat]%1$cmov rdx, r12%1$cxor eax, eax%1$ccall sprintf wrt ..plt%1$clea rdi, [rel filename]%1$clea rsi, [rel filemode]%1$ccall fopen wrt ..plt%1$ctest rax, rax%1$cjz .error%1$cmov rbx, rax%1$cmov rdi, rbx%1$clea rsi, [rel code_str]%1$cmov rdx, 10%1$cmov rcx, r12%1$cmov r8, 34%1$clea r9, [rel code_str]%1$cxor eax, eax%1$ccall fprintf wrt ..plt%1$cmov rdi, rbx%1$ccall fclose wrt ..plt%1$clea rdi, [rel command]%1$clea rsi, [rel commandformat]%1$cmov rdx, r12%1$cxor eax, eax%1$ccall sprintf wrt ..plt%1$clea rdi, [rel command]%1$ccall system wrt ..plt%1$ctest eax, eax%1$cjnz .error%1$c%1$c.done:%1$cxor eax, eax%1$cjmp .exit%1$c%1$c.error:%1$cmov eax, 1%1$c%1$c.exit:%1$cpop r12%1$cpop rbx%1$cleave%1$cret%1$c&quot;</pre></details></td><td class="ex"><p>La copia del archivo entero, como en Grace. Tiene <b>4 huecos</b> que rellena fprintf:</p>
+<table class="mini"><tr><td><code>%1$c</code></td><td>10</td><td>salto de línea</td></tr>
+<tr><td><code>%2$d</code></td><td>el contador</td><td>el número del hijo</td></tr>
+<tr><td><code>%3$c</code></td><td>34</td><td>comillas <code>"</code></td></tr>
+<tr><td><code>%4$s</code></td><td>este mismo texto</td><td>la copia dentro de la copia</td></tr></table>
+<p><b>El hueco nuevo es <code>%2$d</code>.</b> Escribe <code>%define I 4</code> en el hijo en vez de <code>%define I 5</code>. Es la única diferencia entre padre e hijo.</p>
+<p><b>Regla:</b> un <code>%</code> que no es un hueco se escribe dos veces (<code>%%</code>):</p>
+<table class="mini"><tr><td>en el código</td><td>dentro de <code>CODE</code></td></tr>
+<tr><td><code>%define</code></td><td><code>%%define</code></td></tr>
+<tr><td><code>Sully_%d.s</code></td><td><code>Sully_%%d.s</code></td></tr>
+<tr><td><code>Sully_%1$d</code></td><td><code>Sully_%%1$d</code></td></tr></table>
+<p>El texto tiene que coincidir con el código de abajo <b>línea a línea y en el mismo orden</b>.</p></td></tr>
+<tr id="es-s-9"><td class="n">9</td><td class="src"><code>%define I 5</code></td><td class="ex"><p>El contador. NASM cambia cada <code>I</code> por <code>5</code> antes de ensamblar.</p>
+<p>Está escrito en el archivo, no guardado en una variable. Así que para darle otro número al hijo, <b>escribimos</b> otro número en su archivo.</p></td></tr>
+<tr id="es-s-10"><td class="n">10</td><td class="src"><details class="long"><summary><code>%define COMMAND &quot;nasm -f elf64 Sully_%1$d.s -o Sully_%1$d.o &amp;&amp; gcc Sully_%1$d.o -o Sully_%1$d &amp;&amp; ./S…</code></summary><pre class="full">%define COMMAND &quot;nasm -f elf64 Sully_%1$d.s -o Sully_%1$d.o &amp;&amp; gcc Sully_%1$d.o -o Sully_%1$d &amp;&amp; ./Sully_%1$d&quot;</pre></details></td><td class="ex"><p>El comando de terminal, con el número como hueco. Para 4 queda:</p>
+<pre>nasm -f elf64 Sully_4.s -o Sully_4.o   ← ensamblar
+&amp;&amp; gcc Sully_4.o -o Sully_4           ← enlazar
+&amp;&amp; ./Sully_4                          ← ejecutar</pre>
+<p><code>&amp;&amp;</code> = "solo si el paso anterior ha funcionado".</p>
+<p><code>%1$d</code> aparece cinco veces, pero todas usan el mismo número, así que lo pasamos una sola vez.</p></td></tr>
+<tr id="es-s-12"><td class="n">12</td><td class="src"><code>section .bss</code></td><td class="ex"><p><b>Cajón nuevo:</b> <code>.bss</code> es memoria en la que <b>sí se puede escribir</b>. Empieza llena de ceros.</p>
+<p>Hace falta porque sprintf tiene que escribir su resultado en algún sitio, y <code>.rodata</code> es de solo lectura.</p></td></tr>
+<tr id="es-s-13"><td class="n">13</td><td class="src"><code>filename: resb 20</code></td><td class="ex"><p><code>resb 20</code> = "<b>res</b>erva 20 <b>b</b>ytes", como <code>char filename[20];</code> en C. <code>"Sully_4.s"</code> más su 0 final necesita 10, así que cabe.</p></td></tr>
+<tr id="es-s-14"><td class="n">14</td><td class="src"><code>command: resb 100</code></td><td class="ex"><p>El buffer para el comando. El más largo, <code>nasm -f elf64 Sully_4.s -o Sully_4.o &amp;&amp; gcc Sully_4.o -o Sully_4 &amp;&amp; ./Sully_4</code>, tiene unos 80 caracteres.</p></td></tr>
+<tr id="es-s-16"><td class="n">16</td><td class="src"><code>section .rodata</code></td><td class="ex"><p>Volvemos al cajón de solo lectura para los textos fijos.</p></td></tr>
+<tr id="es-s-17"><td class="n">17</td><td class="src"><code>code_str: db CODE, 0</code></td><td class="ex"><p>El texto <code>CODE</code> en memoria, con su 0 final. Igual que la línea 11 de Grace.</p></td></tr>
+<tr id="es-s-18"><td class="n">18</td><td class="src"><code>fileformat: db &quot;Sully_%d.s&quot;, 0</code></td><td class="ex"><p>El formato del nombre del archivo. <code>sprintf</code> cambia <code>%d</code> por el número en decimal, así que 4 da <code>"Sully_4.s"</code>.</p></td></tr>
+<tr id="es-s-19"><td class="n">19</td><td class="src"><code>filemode: db &quot;w&quot;, 0</code></td><td class="ex"><p>El modo para <code>fopen</code>: <code>"w"</code> = escribir. Igual que la línea 13 de Grace.</p></td></tr>
+<tr id="es-s-20"><td class="n">20</td><td class="src"><code>commandformat: db COMMAND, 0</code></td><td class="ex"><p>El formato del comando de la línea 10, en memoria con su 0 final.</p></td></tr>
+<tr id="es-s-22"><td class="n">22</td><td class="src"><code>section .text</code></td><td class="ex"><p>El cajón del código.</p></td></tr>
+<tr id="es-s-23"><td class="n">23</td><td class="src"><code>main:</code></td><td class="ex"><p>El punto de entrada. Como en Grace, todo pasa dentro de <code>main</code>. Aquí no hay macro: <code>main</code> está escrita directamente.</p></td></tr>
+<tr id="es-s-24"><td class="n">24</td><td class="src"><code>enter 0, 0</code></td><td class="ex"><p>Prepara el marco, reservando <b>0</b> bytes. Grace usaba 8. ¿Por qué la diferencia? Por la regla de los 16 bytes (idea 4):</p>
+<p><b>número del <code>enter</code> + 8 por cada push</b> tiene que ser múltiplo de 16.</p>
+<table class="mini"><tr><td>Grace: 1 push</td><td>8 + 8 = 16 ✓</td></tr>
+<tr><td>Sully: 2 pushes</td><td>0 + 16 = 16 ✓</td></tr></table></td></tr>
+<tr id="es-s-25"><td class="n">25</td><td class="src"><code>push rbx</code></td><td class="ex"><p>Guarda el <code>rbx</code> de quien nos llamó. Como en Grace, <code>rbx</code> guardará el <code>FILE *</code> a través de las llamadas a fprintf y fclose.</p></td></tr>
+<tr id="es-s-26"><td class="n">26</td><td class="src"><code>push r12</code></td><td class="ex"><p>Guarda el <code>r12</code> de quien nos llamó, porque lo vamos a usar para el contador.</p>
+<p>¿Por qué <code>r12</code>? El contador tiene que sobrevivir a varias llamadas (sprintf, fopen, fprintf…). Esas llamadas pueden cambiar casi todos los registros, pero no <code>rbx</code>, <code>rbp</code> ni <code>r12</code>–<code>r15</code> (idea 6).</p></td></tr>
+<tr id="es-s-27"><td class="n">27</td><td class="src"><code>mov r12, I - 1</code></td><td class="ex"><p><code>r12</code> = 5 − 1 = <b>4</b>. Lo mismo que <code>int i = 5; i--;</code> en C. A partir de aquí, todos los números que escribe el programa son 4.</p></td></tr>
+<tr id="es-s-28"><td class="n">28</td><td class="src"><code>test r12, r12</code></td><td class="ex"><p>Mira <code>r12</code> para que la línea siguiente pueda preguntar "¿es negativo?". Como la línea 22 de Grace. (Un <code>mov</code> solo no lo hace.)</p></td></tr>
+<tr id="es-s-29"><td class="n">29</td><td class="src"><code>js .done</code></td><td class="ex"><p>Si es negativo, salta a <code>.done</code> y no hagas nada. Lo mismo que <code>if (i &lt; 0) return (0);</code>.</p>
+<p>Así se para la cadena: en <code>Sully_0</code>, 0 − 1 = −1.</p></td></tr>
+<tr id="es-s-30"><td class="n">30</td><td class="src"><code>lea rdi, [rel filename]</code></td><td class="ex"><p>Preparando <code>sprintf(filename, "Sully_%d.s", r12)</code>. 1er argumento: <b>dónde escribir</b>, el buffer de 20 bytes de la línea 13.</p></td></tr>
+<tr id="es-s-31"><td class="n">31</td><td class="src"><code>lea rsi, [rel fileformat]</code></td><td class="ex"><p>2º argumento: el formato de la línea 18.</p></td></tr>
+<tr id="es-s-32"><td class="n">32</td><td class="src"><code>mov rdx, r12</code></td><td class="ex"><p>3er argumento: el valor para <code>%d</code>, el contador.</p></td></tr>
+<tr id="es-s-33"><td class="n">33</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p>Pon 0 en <code>eax</code>, como antes de cada llamada tipo printf (línea 28 de Colleen): "no te paso ningún número decimal".</p></td></tr>
+<tr id="es-s-34"><td class="n">34</td><td class="src"><code>call sprintf wrt ..plt</code></td><td class="ex"><p>Después de esta llamada, el buffer contiene <code>"Sully_4.s"</code> y su 0 final.</p></td></tr>
+<tr id="es-s-35"><td class="n">35</td><td class="src"><code>lea rdi, [rel filename]</code></td><td class="ex"><p>Ahora el mismo buffer es el 1er argumento de <code>fopen</code>. De aquí a la línea 40 son las líneas 19–24 de Grace, solo que el nombre se ha construido al ejecutar.</p></td></tr>
+<tr id="es-s-36"><td class="n">36</td><td class="src"><code>lea rsi, [rel filemode]</code></td><td class="ex"><p>2º argumento: <code>"w"</code>.</p></td></tr>
+<tr id="es-s-37"><td class="n">37</td><td class="src"><code>call fopen wrt ..plt</code></td><td class="ex"><p>Crea <code>Sully_4.s</code>. El <code>FILE *</code> vuelve en <code>rax</code>, NULL si falló.</p></td></tr>
+<tr id="es-s-38"><td class="n">38</td><td class="src"><code>test rax, rax</code></td><td class="ex"><p>Comprobación de NULL, como la línea 22 de Grace.</p></td></tr>
+<tr id="es-s-39"><td class="n">39</td><td class="src"><code>jz .error</code></td><td class="ex"><p>Si fopen falló, ve a <code>.error</code> (línea 65), que devuelve 1.</p></td></tr>
+<tr id="es-s-40"><td class="n">40</td><td class="src"><code>mov rbx, rax</code></td><td class="ex"><p>Guarda el <code>FILE *</code> en <code>rbx</code>, que sobrevive a las siguientes llamadas. <code>rax</code> no: fprintf devuelve en él el número de caracteres que escribió.</p></td></tr>
+<tr id="es-s-41"><td class="n">41</td><td class="src"><code>mov rdi, rbx</code></td><td class="ex"><p>Preparando <code>fprintf(file, CODE, 10, r12, 34, CODE)</code>. 1er argumento: el archivo.</p></td></tr>
+<tr id="es-s-42"><td class="n">42</td><td class="src"><code>lea rsi, [rel code_str]</code></td><td class="ex"><p>2º argumento: el formato, la copia del archivo.</p></td></tr>
+<tr id="es-s-43"><td class="n">43</td><td class="src"><code>mov rdx, 10</code></td><td class="ex"><p>Argumento 1 del formato (<code>%1$c</code>): 10, salto de línea.</p></td></tr>
+<tr id="es-s-44"><td class="n">44</td><td class="src"><code>mov rcx, r12</code></td><td class="ex"><p>Argumento 2 del formato (<code>%2$d</code>): el contador. Es el número que se escribe en la línea <code>%define I</code> del hijo.</p></td></tr>
+<tr id="es-s-45"><td class="n">45</td><td class="src"><code>mov r8, 34</code></td><td class="ex"><p>Argumento 3 del formato (<code>%3$c</code>): 34, comillas.</p></td></tr>
+<tr id="es-s-46"><td class="n">46</td><td class="src"><code>lea r9, [rel code_str]</code></td><td class="ex"><p>Argumento 4 del formato (<code>%4$s</code>): el texto otra vez, para rellenar el hueco de <code>%define CODE</code>.</p>
+<p>Solo caben <b>6 argumentos</b> en registros (<code>rdi rsi rdx rcx r8 r9</code>), y esta llamada usa los 6. Por eso no hay tabulador (9) como en la versión en C.</p></td></tr>
+<tr id="es-s-47"><td class="n">47</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p><code>al</code> = 0 para fprintf, igual que la línea 33.</p></td></tr>
+<tr id="es-s-48"><td class="n">48</td><td class="src"><code>call fprintf wrt ..plt</code></td><td class="ex"><p>Escribe el fuente entero del hijo en <code>Sully_4.s</code>.</p></td></tr>
+<tr id="es-s-49"><td class="n">49</td><td class="src"><code>mov rdi, rbx</code></td><td class="ex"><p>Argumento para fclose: el archivo, desde <code>rbx</code>.</p></td></tr>
+<tr id="es-s-50"><td class="n">50</td><td class="src"><code>call fclose wrt ..plt</code></td><td class="ex"><p>Cierra el archivo, para que todo el texto quede guardado de verdad <b>antes</b> de que nasm lo lea.</p></td></tr>
+<tr id="es-s-51"><td class="n">51</td><td class="src"><code>lea rdi, [rel command]</code></td><td class="ex"><p>Preparando <code>sprintf(command, COMMAND, r12)</code>, el mismo patrón que las líneas 30–34. 1er argumento: el buffer de 100 bytes.</p></td></tr>
+<tr id="es-s-52"><td class="n">52</td><td class="src"><code>lea rsi, [rel commandformat]</code></td><td class="ex"><p>2º argumento: el formato del comando de la línea 20.</p></td></tr>
+<tr id="es-s-53"><td class="n">53</td><td class="src"><code>mov rdx, r12</code></td><td class="ex"><p>3er argumento: el contador, <b>una vez</b>. Los cinco <code>%1$d</code> leen este mismo valor.</p></td></tr>
+<tr id="es-s-54"><td class="n">54</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p><code>al</code> = 0 otra vez.</p></td></tr>
+<tr id="es-s-55"><td class="n">55</td><td class="src"><code>call sprintf wrt ..plt</code></td><td class="ex"><p>Ahora el buffer contiene el comando completo para <code>Sully_4</code>.</p></td></tr>
+<tr id="es-s-56"><td class="n">56</td><td class="src"><code>lea rdi, [rel command]</code></td><td class="ex"><p>El único argumento de <code>system</code>: el texto del comando. Hay que volver a poner <code>rdi</code>, porque sprintf puede haberlo cambiado.</p></td></tr>
+<tr id="es-s-57"><td class="n">57</td><td class="src"><code>call system wrt ..plt</code></td><td class="ex"><p>Ejecuta el comando y espera a que termine.</p>
+<p>Aquí no hay <code>xor eax, eax</code>: eso es solo para funciones como printf, y <code>system</code> no es una de ellas.</p></td></tr>
+<tr id="es-s-58"><td class="n">58</td><td class="src"><code>test eax, eax</code></td><td class="ex"><p>¿Ha devuelto 0? Miramos <code>eax</code> y no <code>rax</code> porque <code>system</code> devuelve un <code>int</code> (32 bits).</p></td></tr>
+<tr id="es-s-59"><td class="n">59</td><td class="src"><code>jnz .error</code></td><td class="ex"><p>No es 0 → algo ha fallado → ve a <code>.error</code>, que devuelve 1.</p>
+<p>¿Por qué no devolver lo que dio <code>system</code>? Porque un fallo 1 vuelve como <b>256</b>, y un código de salida solo guarda números del 0 al 255: 256 se convierte en <b>0</b>, "éxito". Devolver 1 lo evita.</p></td></tr>
+<tr id="es-s-61"><td class="n">61</td><td class="src"><code>.done:</code></td><td class="ex"><p>Dos formas de llegar aquí: el salto de la línea 29 (contador por debajo de 0, nada que hacer) o seguir de largo desde la línea 59 (todo ha ido bien).</p></td></tr>
+<tr id="es-s-62"><td class="n">62</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p>Valor de retorno 0: <code>return (0);</code>.</p></td></tr>
+<tr id="es-s-63"><td class="n">63</td><td class="src"><code>jmp .exit</code></td><td class="ex"><p>Salta por encima de <code>.error</code>, o su <code>mov eax, 1</code> machacaría el 0.</p></td></tr>
+<tr id="es-s-65"><td class="n">65</td><td class="src"><code>.error:</code></td><td class="ex"><p>El camino de error, desde la línea 39 (fopen falló) o la línea 59 (el comando falló).</p></td></tr>
+<tr id="es-s-66"><td class="n">66</td><td class="src"><code>mov eax, 1</code></td><td class="ex"><p>Valor de retorno 1. No hay salto después: la CPU simplemente sigue con <code>.exit</code>, en la línea siguiente.</p></td></tr>
+<tr id="es-s-68"><td class="n">68</td><td class="src"><code>.exit:</code></td><td class="ex"><p><b>La salida compartida.</b> Todos los caminos terminan aquí, así que la limpieza se escribe una sola vez.</p>
+<p>Todos los caminos <b>tienen</b> que restaurar <code>r12</code>, porque la línea 27 lo cambia antes de cualquier salto.</p></td></tr>
+<tr id="es-s-69"><td class="n">69</td><td class="src"><code>pop r12</code></td><td class="ex"><p>Devuelve el <code>r12</code> de quien nos llamó. Los pops van en <b>orden inverso</b> a los pushes: <code>r12</code> entró el último, así que sale el primero.</p></td></tr>
+<tr id="es-s-70"><td class="n">70</td><td class="src"><code>pop rbx</code></td><td class="ex"><p>Luego <code>rbx</code>.</p></td></tr>
+<tr id="es-s-71"><td class="n">71</td><td class="src"><code>leave</code></td><td class="ex"><p>Deshace el <code>enter</code>. <code>leave</code> solo recupera <code>rbp</code>, así que <code>rbx</code> y <code>r12</code> necesitaban sus propios pops.</p></td></tr>
+<tr id="es-s-72"><td class="n">72</td><td class="src"><code>ret</code></td><td class="ex"><p>Vuelve a la librería de C con 0 o 1. Si esto es un hijo, ese número es lo que recibe el <code>system</code> de su padre en la línea 57.</p></td></tr></table>
+</section>
+</div>
+</main>
+<button class="to-top" type="button" aria-label="Back to top" title="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.tabs button');
+  function show(lang, save) {
+    document.querySelectorAll('.lang').forEach(function (d) { d.hidden = d.id !== 'lang-' + lang; });
+    tabs.forEach(function (b) { b.setAttribute('aria-selected', b.dataset.lang === lang); });
+    document.documentElement.lang = lang;
+    var up = document.querySelector('.to-top'), label = lang === 'es' ? 'Volver arriba' : 'Back to top';
+    up.setAttribute('aria-label', label); up.title = label;
+    if (save) { try { localStorage.setItem('drquine-lang', lang); } catch (e) {} }
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.lang, true); }); });
+  var fromHash = (location.hash.match(/^#(en|es)-/) || [])[1];
+  var saved = null; try { saved = localStorage.getItem('drquine-lang'); } catch (e) {}
+  show(fromHash || saved || 'en', false);
+  var up = document.querySelector('.to-top');
+  function toggleUp() { up.classList.toggle('show', window.scrollY > 400); }
+  window.addEventListener('scroll', toggleUp, { passive: true });
+  toggleUp();
+  up.addEventListener('click', function () {
+    history.replaceState(null, '', location.pathname);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+</script>
+</body></html>
