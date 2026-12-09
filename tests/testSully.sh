@@ -17,7 +17,7 @@ check()
 	)
 	expect_ok "Sully runs" $? || rc=1
 
-	grep -q -E 'i = 5' "$dir/Sully.$ext"
+	grep -q -E 'i = 5;|%define I 5$' "$dir/Sully.$ext"
 	expect_ok "starts at 5" $? || rc=1
 
 	missing=0

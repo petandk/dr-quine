@@ -22,7 +22,9 @@ test tst: all
 #	@$(MAKE) test-grace -C ASM
 	@sh tests/testGrace.sh
 	@printf "$(VIOLET)----- Testing Sully -----$(RESET)\n"
-	@$(MAKE) test-sully -C C
+#	@$(MAKE) test-sully -C C
+#	@$(MAKE) test-sully -C ASM
+	@sh tests/testSully.sh
 
 help:
 	@printf "\n$(BOLD)$(VIOLET)  dr-quine$(RESET) $(DIM)- project rules$(RESET)\n\n"

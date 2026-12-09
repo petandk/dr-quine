@@ -1,7 +1,6 @@
 COMPILER = nasm
 LINKER	= gcc
-#NAMES	= Colleen Grace Sully
-NAMES = Colleen Grace
+NAMES = Colleen Grace Sully
 
 GREEN	= \033[32m
 CYAN	= \033[36m
@@ -21,15 +20,13 @@ test-colleen: Colleen
 test-grace: Grace
 	@sh ../tests/testGrace.sh ASM
 
-#test-sully: Sully
-#	@sh ../tests/testSully.sh ASM
+test-sully: Sully
+	@sh ../tests/testSully.sh ASM
 
-#test: test-colleen test-grace test-sully
-test: test-colleen test-grace
+test: test-colleen test-grace test-sully
 
 clean:
-	@rm -fv Colleen_out.s Grace_kid.s $(NAMES:=.o)
-#	@rm -fv Colleen_out.s Grace_kid.s Sully_*
+	@rm -fv Colleen_out.s Grace_kid.s Sully_* $(NAMES:=.o)
 	@printf "$(CYAN)🧹 $(TAG) Generated files removed$(RESET)\n"
 
 fclean: clean
