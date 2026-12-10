@@ -3,7 +3,7 @@
 # Shared runner, meant to be sourced (". testRunner.sh") by a test script.
 # The calling script must define check() BEFORE sourcing this file:
 #   check <label> <dir> <extension>   returns 0 on success, non-zero on failure
-# Usage of the calling script: testX.sh [C|ASM]   (no argument = both)
+# Usage of the calling script: testX.sh <C|ASM|RUST>   (the language is required)
 
 GREEN='\033[32m'
 RED='\033[31m'
@@ -92,6 +92,11 @@ test_asm()
 	check ASM "$ROOT/ASM" s
 }
 
+test_rust()
+{
+	check RUST "$ROOT/RUST" rs
+}
+
 case "$1" in
 	C)
 		test_c
@@ -99,14 +104,15 @@ case "$1" in
 	ASM)
 		test_asm
 		;;
+	RUST)
+		test_rust
+		;;
 	"")
-		status=0
-		test_c || status=1
-		test_asm || status=1
-		exit $status
+		printf "${RED}Missing language (use C, ASM or RUST)${RESET}\n"
+		exit 2
 		;;
 	*)
-		printf "${RED}Unknown language: %s (use C or ASM)${RESET}\n" "$1"
+		printf "${RED}Unknown language: %s (use C, ASM or RUST)${RESET}\n" "$1"
 		exit 2
 		;;
 esac

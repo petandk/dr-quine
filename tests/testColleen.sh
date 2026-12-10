@@ -70,7 +70,19 @@ check()
 	)
 	expect_ok "output identical to the source" $? || rc=1
 
-	if [ "$ext" = "c" ]; then
+	if [ "$ext" = "rs" ]; then
+		expect_min "functions (main + another one)" 2 "$(grep -c -E '^[[:space:]]*(pub )?fn ' "$src")" || rc=1
+		expect_min "comment(s)" 2 "$(grep -c -E '^[[:space:]]*//' "$src")" || rc=1
+		awk '/^fn main *\(/ {m=1; next} m && /^[ \t]+\/\// {f=1} END {exit !f}' "$src"
+		expect_ok "one comment inside main" $? || rc=1
+		grep -q -E '^//' "$src"
+		expect_ok "one comment outside the program" $? || rc=1
+		called=1
+		for name in $(grep -E '^(pub )?fn ' "$src" | sed -E 's/^(pub )?fn ([A-Za-z_][A-Za-z0-9_]*).*/\2/' | grep -v '^main$'); do
+			awk -v n="$name" '/^fn main *\(/ {m=1; next} m && $0 ~ "^[ \t]+" n " *\\(.*\\);" {f=1} END {exit !f}' "$src" && called=0
+		done
+		expect_ok "main calls the other function" $called || rc=1
+	elif [ "$ext" = "c" ]; then
 		expect_min "functions (main + another one)" 2 "$(grep -c -E "$FUNC_RE" "$src")" || rc=1
 		expect_min "comment(s)" 2 "$(grep -c -E '^[[:space:]]*/\*' "$src")" || rc=1
 		awk '/^[A-Za-z_].*main *\(/ {m=1; next} m && /^[ \t]+\/\*/ {f=1} END {exit !f}' "$src"

@@ -10,21 +10,31 @@ RESET	= \033[0m
 
 all clean fclean re:
 	@$(MAKE) -C C $@
-	@$(MAKE) -C ASM $@
+#	@$(MAKE) -C ASM $@
 
 test tst: all
 	@printf "$(VIOLET)----- Testing Colleen -----$(RESET)\n"
-#	@$(MAKE) test-colleen -C C
+	@$(MAKE) test-colleen -C C
 #	@$(MAKE) test-colleen -C ASM
-	@sh tests/testColleen.sh
+
 	@printf "$(VIOLET)----- Testing Grace -----$(RESET)\n"
-#	@$(MAKE) test-grace -C C
+	@$(MAKE) test-grace -C C
 #	@$(MAKE) test-grace -C ASM
-	@sh tests/testGrace.sh
+
 	@printf "$(VIOLET)----- Testing Sully -----$(RESET)\n"
-#	@$(MAKE) test-sully -C C
+	@$(MAKE) test-sully -C C
 #	@$(MAKE) test-sully -C ASM
-	@sh tests/testSully.sh
+
+bonus:
+	@$(MAKE) -C RUST $@
+
+test-bonus: bonus
+	@printf "$(YELLOW)----- Testing Colleen -----$(RESET)\n"
+	@$(MAKE) test-colleen -C RUST
+	@printf "$(YELLOW)----- Testing Grace -----$(RESET)\n"
+	@$(MAKE) test-grace -C RUST
+	@printf "$(YELLOW)----- Testing Sully -----$(RESET)\n"
+	@$(MAKE) test-sully -C RUST
 
 help:
 	@printf "\n$(BOLD)$(VIOLET)  dr-quine$(RESET) $(DIM)- project rules$(RESET)\n\n"
@@ -35,13 +45,16 @@ help:
 	@printf "    $(GREEN)make fclean$(RESET)   $(DIM)clean + remove binaries$(RESET)\n"
 	@printf "    $(GREEN)make re$(RESET)       $(DIM)fclean + all$(RESET)\n"
 	@printf "    $(GREEN)make help$(RESET)     $(DIM)show this menu$(RESET)\n\n"
-	@printf "$(BOLD)  One program / one language$(RESET) $(DIM)(<lang> = C or ASM)$(RESET)\n"
+	@printf "$(BOLD)  Bonus$(RESET) $(DIM)(Rust)$(RESET)\n"
+	@printf "    $(YELLOW)make bonus$(RESET)      $(DIM)build every bonus program$(RESET)\n"
+	@printf "    $(YELLOW)make test-bonus$(RESET) $(DIM)run every bonus test$(RESET)\n\n"
+	@printf "$(BOLD)  One program / one language$(RESET) $(DIM)(<lang> = C, ASM or RUST)$(RESET)\n"
 	@printf "    $(CYAN)make -C <lang> Colleen$(RESET)       $(DIM)build Colleen$(RESET)\n"
 	@printf "    $(CYAN)make -C <lang> test-colleen$(RESET)  $(DIM)test Colleen only$(RESET)\n"
 	@printf "    $(CYAN)make -C <lang> test-grace$(RESET)    $(DIM)test Grace only$(RESET)\n"
 	@printf "    $(CYAN)make -C <lang> test-sully$(RESET)    $(DIM)test Sully only$(RESET)\n\n"
 
-.PHONY: all clean fclean re test tst help
+.PHONY: all clean fclean re test tst bonus test-bonus help
 
 
 # ASM websites:

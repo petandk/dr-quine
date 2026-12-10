@@ -17,7 +17,15 @@ check()
 	)
 	expect_ok "Grace_kid.$ext identical to the source" $? || rc=1
 
-	if [ "$ext" = "c" ]; then
+	if [ "$ext" = "rs" ]; then
+		expect_count "macro_rules!" 3 "$(grep -c -E '^[[:space:]]*macro_rules!' "$src")" || rc=1
+		expect_count "comment" 1 "$(grep -c -E '^[[:space:]]*//' "$src")" || rc=1
+		expect_count "functions declared at column 0" 0 "$(grep -c -E '^(pub )?fn ' "$src")" || rc=1
+		last="$(grep -v '^[[:space:]]*$' "$src" | tail -1)"
+		name="$(printf '%s' "$last" | sed -E 's/^([A-Za-z_][A-Za-z0-9_]*)!.*/\1/')"
+		grep -q -E "^[[:space:]]*macro_rules![[:space:]]+$name([[:space:]{(]|$)" "$src"
+		expect_ok "runs by calling a macro ($name!)" $? || rc=1
+	elif [ "$ext" = "c" ]; then
 		expect_count "#define" 3 "$(grep -c -E '^[[:space:]]*#[[:space:]]*define' "$src")" || rc=1
 		expect_count "comment" 1 "$(grep -c -E '^[[:space:]]*(/\*|//)' "$src")" || rc=1
 		expect_count "functions declared" 0 "$(grep -c -E "$FUNC_RE" "$src")" || rc=1
