@@ -43,7 +43,6 @@ Run `make help` to see every rule:
 
   Project
     make all      build every program
-    make test     run every test
     make clean    remove generated files
     make fclean   clean + remove binaries
     make re       fclean + all
@@ -51,7 +50,12 @@ Run `make help` to see every rule:
 
   Bonus (Rust)
     make bonus      build every bonus program
-    make test-bonus run every bonus test
+
+  Tests
+    make test         run every test
+    make test-bonus   run every bonus test
+    make test-install install pytest in .venv (needs uv)
+    make test-clean   remove .venv and pytest caches
 
   One program / one language (<lang> = C, ASM or RUST)
     make -C <lang> Colleen       build Colleen
