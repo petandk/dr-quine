@@ -52,10 +52,8 @@ Run `make help` to see every rule:
     make bonus      build every bonus program
 
   Tests
-    make test         run every test
-    make test-bonus   run every bonus test
-    make test-install install pytest in .venv (needs uv)
-    make test-clean   remove .venv and pytest caches
+    make test       run every test
+    make test-bonus run every bonus test
 
   One program / one language (<lang> = C, ASM or RUST)
     make -C <lang> Colleen       build Colleen

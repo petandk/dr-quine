@@ -9,24 +9,30 @@ BOLD	= \033[1m
 DIM	= \033[2m
 RESET	= \033[0m
 
-VENV	= .venv
+# ASM is x86-64 Linux only: build and test it only on such a machine
+OS		:= $(shell uname -s)
+ARCH	:= $(shell uname -m)
+
+LANGS	= C
+ifeq ($(OS)-$(ARCH),Linux-x86_64)
+LANGS	+= ASM
+endif
 
 all clean fclean re:
-	@$(MAKE) -C C $@
-#	@$(MAKE) -C ASM $@
+ifneq ($(OS)-$(ARCH),Linux-x86_64)
+	@printf "$(DIM)ASM skipped: needs Linux on x86_64 (this is $(OS) $(ARCH))$(RESET)\n"
+endif
+	@for lang in $(LANGS); do $(MAKE) -C $$lang $@ || exit 1; done
 
 test tst: all
 	@printf "$(VIOLET)----- Testing Colleen -----$(RESET)\n"
-	@$(MAKE) test-colleen -C C
-#	@$(MAKE) test-colleen -C ASM
+	@for lang in $(LANGS); do $(MAKE) test-colleen -C $$lang || exit 1; done
 
 	@printf "$(VIOLET)----- Testing Grace -----$(RESET)\n"
-	@$(MAKE) test-grace -C C
-#	@$(MAKE) test-grace -C ASM
+	@for lang in $(LANGS); do $(MAKE) test-grace -C $$lang || exit 1; done
 
 	@printf "$(VIOLET)----- Testing Sully -----$(RESET)\n"
-	@$(MAKE) test-sully -C C
-#	@$(MAKE) test-sully -C ASM
+	@for lang in $(LANGS); do $(MAKE) test-sully -C $$lang || exit 1; done
 
 bonus:
 	@$(MAKE) -C RUST $@
@@ -39,15 +45,6 @@ test-bonus: bonus
 	@printf "$(YELLOW)----- Testing Sully -----$(RESET)\n"
 	@$(MAKE) test-sully -C RUST
 
-test-install:
-	@uv venv $(VENV) --allow-existing -q
-	@uv pip install --python $(VENV) -q pytest
-	@printf "$(GREEN)✅ pytest installed in $(VENV)$(RESET)\n"
-
-test-clean:
-	@rm -rf $(VENV) .pytest_cache tests/__pycache__
-	@printf "$(GREEN)✨ Test environment removed$(RESET)\n"
-
 help:
 	@printf "\n$(BOLD)$(VIOLET)  dr-quine$(RESET) $(DIM)- project rules$(RESET)\n\n"
 	@printf "$(BOLD)  Project$(RESET)\n"
@@ -59,17 +56,15 @@ help:
 	@printf "$(BOLD)  Bonus$(RESET) $(DIM)(Rust)$(RESET)\n"
 	@printf "    $(YELLOW)make bonus$(RESET)      $(DIM)build every bonus program$(RESET)\n\n"
 	@printf "$(BOLD)  Tests$(RESET)\n"
-	@printf "    $(BLUE)make test$(RESET)         $(DIM)run every test$(RESET)\n"
-	@printf "    $(BLUE)make test-bonus$(RESET)   $(DIM)run every bonus test$(RESET)\n"
-	@printf "    $(BLUE)make test-install$(RESET) $(DIM)install pytest in $(VENV) (needs uv)$(RESET)\n"
-	@printf "    $(BLUE)make test-clean$(RESET)   $(DIM)remove $(VENV) and pytest caches$(RESET)\n\n"
+	@printf "    $(BLUE)make test$(RESET)       $(DIM)run every test$(RESET)\n"
+	@printf "    $(BLUE)make test-bonus$(RESET) $(DIM)run every bonus test$(RESET)\n\n"
 	@printf "$(BOLD)  One program / one language$(RESET) $(DIM)(<lang> = C, ASM or RUST)$(RESET)\n"
 	@printf "    $(CYAN)make -C <lang> Colleen$(RESET)       $(DIM)build Colleen$(RESET)\n"
 	@printf "    $(CYAN)make -C <lang> test-colleen$(RESET)  $(DIM)test Colleen only$(RESET)\n"
 	@printf "    $(CYAN)make -C <lang> test-grace$(RESET)    $(DIM)test Grace only$(RESET)\n"
 	@printf "    $(CYAN)make -C <lang> test-sully$(RESET)    $(DIM)test Sully only$(RESET)\n\n"
 
-.PHONY: all clean fclean re test tst bonus test-bonus test-install test-clean help
+.PHONY: all clean fclean re test tst bonus test-bonus help
 
 
 # ASM websites:

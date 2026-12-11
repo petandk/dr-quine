@@ -1,5 +1,9 @@
 #!/bin/sh
 
+. "$(dirname "$0")/utils.sh"
+
+PROGRAM=Sully
+
 # check <label> <dir> <extension>: run ./Sully in <dir> and verify the generated chain
 # The generated files stay in <dir> so they can be inspected ("make clean" removes them)
 check()
@@ -17,7 +21,13 @@ check()
 	)
 	expect_ok "Sully runs" $? || rc=1
 
-	grep -q -E 'i = 5;|%define I 5$' "$dir/Sully.$ext"
+	if [ "$ext" = "c" ]; then
+		grep -q -E 'i = 5;' "$dir/Sully.$ext"
+	elif [ "$ext" = "s" ]; then
+		grep -q -E '%define I 5$' "$dir/Sully.$ext"
+	elif [ "$ext" = "rs" ]; then
+		grep -q -E 'i = 5;' "$dir/Sully.$ext"
+	fi
 	expect_ok "starts at 5" $? || rc=1
 
 	missing=0
