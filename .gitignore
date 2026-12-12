@@ -1,10 +1,7 @@
 .atl
-
-*_out.c
-Grace_kid.c
+*_out.*
+Grace_kid.*
 *.o
-*_out.s
-Grace_kid.s
 Colleen
 Grace
 Sully
