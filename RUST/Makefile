@@ -9,7 +9,7 @@ RESET	= \033[0m
 
 TAG	= [RUST]
 
-all: $(NAMES)
+all bonus: $(NAMES)
 	@:
 
 %: %.rs

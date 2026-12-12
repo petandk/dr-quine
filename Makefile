@@ -24,6 +24,9 @@ ifneq ($(OS)-$(ARCH),Linux-x86_64)
 endif
 	@for lang in $(LANGS); do $(MAKE) -C $$lang $@ || exit 1; done
 
+clean: bonus-clean
+fclean: bonus-fclean
+
 test tst: all
 	@printf "$(VIOLET)----- Testing Colleen -----$(RESET)\n"
 	@for lang in $(LANGS); do $(MAKE) test-colleen -C $$lang || exit 1; done
@@ -37,7 +40,7 @@ test tst: all
 bonus:
 	@$(MAKE) -C RUST $@
 
-test-bonus: bonus
+bonus-test: bonus
 	@printf "$(YELLOW)----- Testing Colleen -----$(RESET)\n"
 	@$(MAKE) test-colleen -C RUST
 	@printf "$(YELLOW)----- Testing Grace -----$(RESET)\n"
@@ -45,26 +48,37 @@ test-bonus: bonus
 	@printf "$(YELLOW)----- Testing Sully -----$(RESET)\n"
 	@$(MAKE) test-sully -C RUST
 
+bonus-clean:
+	@$(MAKE) -C RUST clean
+
+bonus-fclean:
+	@$(MAKE) -C RUST fclean
+
+bonus-re: bonus-fclean bonus
+
 help:
 	@printf "\n$(BOLD)$(VIOLET)  dr-quine$(RESET) $(DIM)- project rules$(RESET)\n\n"
 	@printf "$(BOLD)  Project$(RESET)\n"
 	@printf "    $(GREEN)make all$(RESET)      $(DIM)build every program$(RESET)\n"
-	@printf "    $(GREEN)make clean$(RESET)    $(DIM)remove generated files$(RESET)\n"
-	@printf "    $(GREEN)make fclean$(RESET)   $(DIM)clean + remove binaries$(RESET)\n"
-	@printf "    $(GREEN)make re$(RESET)       $(DIM)fclean + all$(RESET)\n"
+	@printf "    $(GREEN)make clean$(RESET)    $(DIM)remove generated files (bonus too)$(RESET)\n"
+	@printf "    $(GREEN)make fclean$(RESET)   $(DIM)clean + remove binaries (bonus too)$(RESET)\n"
+	@printf "    $(GREEN)make re$(RESET)       $(DIM)fclean + all (bonus untouched)$(RESET)\n"
 	@printf "    $(GREEN)make help$(RESET)     $(DIM)show this menu$(RESET)\n\n"
 	@printf "$(BOLD)  Bonus$(RESET) $(DIM)(Rust)$(RESET)\n"
-	@printf "    $(YELLOW)make bonus$(RESET)      $(DIM)build every bonus program$(RESET)\n\n"
+	@printf "    $(YELLOW)make bonus$(RESET)         $(DIM)build every bonus program$(RESET)\n"
+	@printf "    $(YELLOW)make bonus-clean$(RESET)   $(DIM)remove bonus generated files$(RESET)\n"
+	@printf "    $(YELLOW)make bonus-fclean$(RESET)  $(DIM)bonus-clean + remove bonus binaries$(RESET)\n"
+	@printf "    $(YELLOW)make bonus-re$(RESET)      $(DIM)bonus-fclean + bonus$(RESET)\n\n"
 	@printf "$(BOLD)  Tests$(RESET)\n"
 	@printf "    $(BLUE)make test$(RESET)       $(DIM)run every test$(RESET)\n"
-	@printf "    $(BLUE)make test-bonus$(RESET) $(DIM)run every bonus test$(RESET)\n\n"
+	@printf "    $(BLUE)make bonus-test$(RESET) $(DIM)run every bonus test$(RESET)\n\n"
 	@printf "$(BOLD)  One program / one language$(RESET) $(DIM)(<lang> = C, ASM or RUST)$(RESET)\n"
 	@printf "    $(CYAN)make -C <lang> Colleen$(RESET)       $(DIM)build Colleen$(RESET)\n"
 	@printf "    $(CYAN)make -C <lang> test-colleen$(RESET)  $(DIM)test Colleen only$(RESET)\n"
 	@printf "    $(CYAN)make -C <lang> test-grace$(RESET)    $(DIM)test Grace only$(RESET)\n"
 	@printf "    $(CYAN)make -C <lang> test-sully$(RESET)    $(DIM)test Sully only$(RESET)\n\n"
 
-.PHONY: all clean fclean re test tst bonus test-bonus help
+.PHONY: all clean fclean re test tst bonus bonus-test bonus-clean bonus-fclean bonus-re help
 
 
 # ASM websites:

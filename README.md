@@ -18,8 +18,9 @@ plus a Rust version as the bonus.
 ├── ASM/        Colleen.s, Grace.s, Sully.s   (NASM, x86-64 Linux, linked with gcc)
 ├── RUST/       bonus: Colleen.rs, Grace.rs, Sully.rs
 ├── tests/      shell scripts that check each program against the subject
-├── dr-quine.pdf                  the subject
-└── dr-quine-asm-explained.html   line-by-line explanation of the ASM quines
+├── dr-quine.pdf                   the subject
+├── dr-quine-asm-explained.html    line-by-line explanation of the ASM quines
+└── dr-quine-rust-explained.html   line-by-line explanation of the Rust quines
 ```
 
 ## Requirements
@@ -43,17 +44,20 @@ Run `make help` to see every rule:
 
   Project
     make all      build every program
-    make clean    remove generated files
-    make fclean   clean + remove binaries
-    make re       fclean + all
+    make clean    remove generated files (bonus too)
+    make fclean   clean + remove binaries (bonus too)
+    make re       fclean + all (bonus untouched)
     make help     show this menu
 
   Bonus (Rust)
-    make bonus      build every bonus program
+    make bonus         build every bonus program
+    make bonus-clean   remove bonus generated files
+    make bonus-fclean  bonus-clean + remove bonus binaries
+    make bonus-re      bonus-fclean + bonus
 
   Tests
     make test       run every test
-    make test-bonus run every bonus test
+    make bonus-test run every bonus test
 
   One program / one language (<lang> = C, ASM or RUST)
     make -C <lang> Colleen       build Colleen
@@ -76,6 +80,8 @@ cd C && make
 ./Sully && ls Sully_*                       # Sully_0.c ... Sully_4.c and their binaries
 diff Sully.c Sully_0.c                      # only the value of i differs
 ```
+
+The same commands work in `ASM/` and `RUST/`, with `.s` or `.rs` instead of `.c`.
 
 ## What the tests check
 
@@ -100,8 +106,15 @@ literally inside the string (newline, tab, double quote) are passed as numbers
 (`10`, `9`, `34`) and printed with `%c`. Positional arguments such as `%1$s` and
 `%2$c` let the same argument be used many times.
 
-For a line-by-line walk-through of the assembly versions, open
-[dr-quine-asm-explained.html](dr-quine-asm-explained.html) in a browser.
+Rust works the same way with its own format syntax. `{:?}` prints a string the way
+it is written in code, with its quotes and `\n`/`\"` escapes, so no character codes
+are needed; a real `{` or `}` inside the format is written `{{` or `}}`; and `{1}`
+picks an argument by its position, like `%2$d`.
+
+For a line-by-line walk-through, open one of these in a browser:
+
+- [dr-quine-asm-explained.html](dr-quine-asm-explained.html): the assembly versions
+- [dr-quine-rust-explained.html](dr-quine-rust-explained.html): the Rust versions
 
 ## ASM cheatsheet
 

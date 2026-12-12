@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colleen.rs / Grace.rs / Sully.rs</title>
+<style>
+:root { --bg:#17181a; --fg:#e8e6e1; --muted:#9a9893; --line:#2c2d30; --code:#25272b; --accent:#7fb0e0; --card:#1d1e21; color-scheme:dark; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:1180px; margin:0 auto; padding:40px 24px 80px; }
+h1 { font-size:2rem; margin:0 0 .3em; letter-spacing:-.01em; }
+h2 { font-size:1.45rem; margin:2.6em 0 .6em; padding-bottom:.3em; border-bottom:2px solid var(--line); }
+h3 { font-size:1.05rem; margin:0 0 .4em; }
+.lede { color:var(--muted); max-width:70ch; }
+nav { display:flex; gap:18px; flex-wrap:wrap; margin:18px 0 0; }
+a { color:var(--accent); }
+nav a { text-decoration:none; font-weight:600; }
+code, pre { font-family:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace; font-size:.88em; }
+p code, li code, td.ex code, .card code { background:var(--code); padding:.05em .35em; border-radius:4px; }
+pre { background:var(--code); padding:10px 12px; border-radius:6px; overflow-x:auto; margin:.6em 0; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:16px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+.card p, .card ul { margin:.4em 0; }
+table.lines { width:100%; border-collapse:collapse; }
+table.lines td { vertical-align:top; border-top:1px solid var(--line); padding:12px 10px; }
+td.n { width:3em; color:var(--muted); text-align:right; font-family:ui-monospace,monospace; font-size:.85em; padding-top:15px; }
+td.src { width:34%; }
+td.src > code { display:inline-block; background:var(--code); padding:4px 8px; border-radius:5px; white-space:pre; }
+td.ex p { margin:0 0 .6em; } td.ex p:last-child { margin-bottom:0; }
+td.ex ul, td.ex ol { margin:.3em 0 .6em; padding-left:1.3em; }
+.blank { color:var(--muted); font-style:italic; font-size:.9em; }
+details.long summary { cursor:pointer; }
+details.long summary code { white-space:normal; word-break:break-all; background:var(--code); padding:4px 8px; border-radius:5px; display:inline-block; }
+pre.full { white-space:pre-wrap; word-break:break-all; max-height:320px; }
+table.mini { border-collapse:collapse; margin:.5em 0; font-size:.93em; }
+table.mini td { border:1px solid var(--line); padding:4px 10px; vertical-align:top; }
+tr:target { background:var(--code); }
+@media (max-width:760px) { table.lines, table.lines tbody, table.lines tr, table.lines td { display:block; width:100%; } td.n { text-align:left; padding-bottom:0; } td.src { border-top:none; } td.ex { border-top:none; } }
+.tabs { display:flex; gap:6px; margin:0 0 28px; border-bottom:1px solid var(--line); }
+.tabs button { background:none; border:1px solid transparent; border-bottom:none; color:var(--muted); font:inherit; font-weight:600; padding:8px 16px; border-radius:8px 8px 0 0; cursor:pointer; margin-bottom:-1px; }
+.tabs button[aria-selected="true"] { color:var(--fg); background:var(--card); border-color:var(--line); }
+.tabs button:hover { color:var(--fg); }
+.to-top { position:fixed; right:24px; bottom:24px; width:46px; height:46px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--fg); display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.35); opacity:0; pointer-events:none; transition:opacity .2s, background .2s; }
+.to-top.show { opacity:1; pointer-events:auto; }
+.to-top:hover { background:var(--code); color:var(--accent); }
+</style>
+</head>
+<body><main>
+<div class="tabs" role="tablist"><button role="tab" data-lang="en" aria-selected="true">English</button><button role="tab" data-lang="es" aria-selected="false">Español</button></div>
+<div class="lang" id="lang-en" lang="en">
+<h1>Colleen.rs, Grace.rs and Sully.rs, line by line</h1>
+<p class="lede">Every code line of the three Rust files (the bonus), with what it does and <b>why it is there</b>. Empty lines are skipped here, but remember they still have to be reproduced by the quine, which is why the line numbers jump. The code on this page is read from the files themselves, so it matches them exactly. Start with the 8 ideas below: the line explanations keep referring to them.</p>
+<nav><a href="#en-basics">The 8 ideas</a><a href="#en-colleen">Colleen.rs</a><a href="#en-grace">Grace.rs</a><a href="#en-sully">Sully.rs</a></nav>
+<section id="en-basics"><h2>Read this first: 8 ideas the rest depends on</h2>
+<div class="cards">
+<div class="card"><h3>1. The <code>!</code>: macros</h3>
+<p>A name followed by <code>!</code> is a <b>macro</b>, not a function: <code>print!</code>, <code>format!</code>, <code>macro_rules!</code>. The compiler replaces it with other code <b>before</b> compiling, like a C <code>#define</code>, but smarter.</p>
+<p><code>print!</code> is a macro because it takes any number of values of any type, and because it checks the format while compiling.</p>
+<p>There is no <code>print</code> without <code>!</code> in Rust, and you need no <code>#include</code>: the standard library is always there.</p></div>
+<div class="card"><h3>2. <code>&amp;str</code> and <code>String</code></h3>
+<table class="mini"><tr><td><code>&amp;str</code></td><td>a <b>reference</b> to text: address + length. Read-only. A literal like <code>"hi"</code> is a <code>&amp;str</code>.</td></tr>
+<tr><td><code>String</code></td><td>text that <b>owns</b> its memory and grows by itself. <code>format!</code> returns one.</td></tr></table>
+<p><code>&amp;</code> means "lend it": the function can read the value, but the caller keeps it. Without <code>&amp;</code>, the value is <b>moved</b> and the caller can't use it again.</p>
+<p>You never give a size like <code>char name[20]</code>, and you never <code>free</code>: Rust frees a <code>String</code> at the end of its block.</p></div>
+<div class="card"><h3>3. Holes in a format</h3>
+<p>A format is a text with blanks to fill:</p>
+<table class="mini"><tr><td><code>{}</code></td><td>the next value, printed normally</td></tr>
+<tr><td><code>{:?}</code></td><td>the next value, <b>debug</b> style: a string comes out with its quotes and <code>\n</code> <code>\"</code> visible, exactly as you'd write it in code</td></tr>
+<tr><td><code>{1}</code></td><td>value number 1 (counting from 0), like <code>%2$d</code> in C. It can be used many times.</td></tr>
+<tr><td><code>{{</code> <code>}}</code></td><td>a real <code>{</code> or <code>}</code>, not a blank</td></tr></table>
+<pre>format!("{} {:?}", "hi", "hi")   // hi "hi"</pre></div>
+<div class="card"><h3>4. The format must be a literal</h3>
+<p><code>print!(s, ...)</code> with a variable <code>s</code> doesn't compile: the macro reads the format <b>while compiling</b>, so it must be written right there.</p>
+<p>A macro that turns into a literal also works: <code>format!(CODE!(), ...)</code>. That's why Grace and Sully keep their text in a <code>macro_rules!</code>, and Colleen uses a short fixed format.</p>
+<p>Only the <b>format</b> is read for holes. A value passed to a hole is printed as it is, so its braces need no doubling.</p></div>
+<div class="card"><h3>5. Slices</h3>
+<p><code>&amp;s[..n]</code> is the text from the start up to position <code>n</code> (not included). <code>&amp;s[n..]</code> is from <code>n</code> to the end.</p>
+<pre>let s = "hello world";
+&amp;s[..5]   // "hello"
+&amp;s[5..]   // " world"</pre>
+<p>Positions count <b>bytes</b>, and a line break is 1 byte. Nothing is copied: a slice is a new <code>&amp;str</code> pointing into the same text.</p></div>
+<div class="card"><h3>6. <code>Result</code> and <code>.unwrap()</code></h3>
+<p>Things that can fail, like writing a file, return a <code>Result</code>: either <code>Ok</code> or <code>Err(error)</code>.</p>
+<p>Ignoring a <code>Result</code> is a warning, and the Makefile's <code>-D warnings</code> turns every warning into an <b>error</b>.</p>
+<p><code>.unwrap()</code> = "this should have worked: if it did, keep going; if it failed, crash with the error". Like checking <code>if (!file) return (1);</code> in C.</p></div>
+<div class="card"><h3>7. Files and commands</h3>
+<table class="mini"><tr><td><code>std::fs::write(name, text)</code></td><td>creates (or empties) a file, writes, closes. <code>fopen</code> + <code>fprintf</code> + <code>fclose</code> in one.</td></tr>
+<tr><td><code>std::process::Command</code></td><td>starts <b>one</b> program with its arguments</td></tr></table>
+<p>The full path <code>std::...</code> replaces a <code>use</code> line. To run <code>rustc x &amp;&amp; ./x</code> you start <code>sh -c "..."</code>, because <code>&amp;&amp;</code> is shell syntax. C's <code>system()</code> does the same inside.</p></div>
+<div class="card"><h3>8. The quine trick</h3>
+<p>Keep <b>one</b> copy of the file as a text, with a <b>hole</b> where that text itself goes. It can't contain itself, so the hole stays empty.</p>
+<p>Then print the text <b>twice</b>:</p>
+<ul><li>normally (<code>{}</code>), so it comes out as the program's code;</li><li>in debug style (<code>{:?}</code>) at the hole, so it comes out as the quoted literal.</li></ul>
+<p>So the literal in the file must look <b>byte for byte</b> like what <code>{:?}</code> prints: one line, <code>\n</code> for line breaks, <code>\"</code> for quotes.</p></div>
+</div></section>
+<section id="en-colleen">
+<h2>Colleen.rs: prints its own source to the screen</h2>
+<p class="lede">The plan: <code>main</code> calls <code>print_all</code> with the string, and one <code>print!</code> prints the whole file in three pieces. Click the long line 8 to see it in full.</p>
+<table class="lines"><tr id="en-c-1"><td class="n">1</td><td class="src"><code>// outside comment</code></td><td class="ex"><p>A <b>comment</b>: Rust ignores everything after <code>//</code> until the end of the line. The subject asks for one comment outside <code>main</code>.</p></td></tr>
+<tr id="en-c-2"><td class="n">2</td><td class="src"><code>fn print_all(str: &amp;str){</code></td><td class="ex"><p>The second function the subject asks for. One parameter: name <code>str</code>, type <code>&amp;str</code>, a reference to text (idea 2).</p>
+<p><code>str</code> is also the name of a type, but Rust keeps types and variables apart, so it's allowed. The name is snake_case because Rust warns about camelCase (<code>printAll</code>), and <code>-D warnings</code> makes that an error.</p></td></tr>
+<tr id="en-c-3"><td class="n">3</td><td class="src"><code>print!(&quot;{}{:?}{}&quot;, &amp;str[..149], str, &amp;str[149..]);</code></td><td class="ex"><p><b>The whole quine in one line.</b> The format <code>"{}{:?}{}"</code> has 3 holes, filled in order (idea 3):</p>
+<table class="mini"><tr><td><code>&amp;str[..149]</code></td><td><code>{}</code></td><td>the file up to <code>let str = </code></td></tr>
+<tr><td><code>str</code></td><td><code>{:?}</code></td><td>the whole string, in quotes: line 8's literal</td></tr>
+<tr><td><code>&amp;str[149..]</code></td><td><code>{}</code></td><td><code>;</code> then <code>print_all(str);</code> then <code>}</code></td></tr></table>
+<p><b>149</b> is the number of bytes before the hole (idea 5), counting each line break as 1. If you change anything before the hole, recount it and change <b>both</b> 149s: here and in the copy inside the string.</p>
+<p><code>print!</code>, not <code>println!</code>: the string already ends with <code>\n</code>, <code>println!</code> would add another one.</p></td></tr>
+<tr id="en-c-4"><td class="n">4</td><td class="src"><code>}</code></td><td class="ex"><p>End of <code>print_all</code>.</p></td></tr>
+<tr id="en-c-6"><td class="n">6</td><td class="src"><code>fn main(){</code></td><td class="ex"><p>The program starts here.</p></td></tr>
+<tr id="en-c-7"><td class="n">7</td><td class="src"><code>// inside comment</code></td><td class="ex"><p>The second comment the subject asks for, inside <code>main</code>.</p></td></tr>
+<tr id="en-c-8"><td class="n">8</td><td class="src"><details class="long"><summary><code>let str = &quot;// outside comment\nfn print_all(str: &amp;str){\n    print!(\&quot;{}{:?}{}\&quot;, &amp;str[..149], s…</code></summary><pre class="full">let str = &quot;// outside comment\nfn print_all(str: &amp;str){\n    print!(\&quot;{}{:?}{}\&quot;, &amp;str[..149], str, &amp;str[149..]);\n}\n\nfn main(){\n    // inside comment\n    let str = ;\n    print_all(str);\n}\n&quot;;</pre></details></td><td class="ex"><p>The copy of the file. <code>let</code> creates a variable. No type is written: Rust works out <code>&amp;str</code>, because a literal is a <code>&amp;str</code>.</p>
+<p>The text is the whole file <b>with a hole</b>. Look for <code>let str = ;</code> inside: there's nothing between <code>=</code> and <code>;</code>. So the string never contains itself (idea 8). Its content is 173 bytes; the long literal you see here only exists in the file, not inside the string.</p>
+<p>It's on one line, with <code>\n</code> and <code>\"</code>, because that's exactly how <code>{:?}</code> prints it on line 3.</p></td></tr>
+<tr id="en-c-9"><td class="n">9</td><td class="src"><code>print_all(str);</code></td><td class="ex"><p>Calls the function. It passes the reference (address + length), the text itself is not copied.</p></td></tr>
+<tr id="en-c-10"><td class="n">10</td><td class="src"><code>}</code></td><td class="ex"><p>End of <code>main</code>. It returns nothing, so the exit code is 0. The file ends with a line break, and so does the string, so they match.</p></td></tr></table>
+</section>
+<section id="en-grace">
+<h2>Grace.rs: writes its own source into Grace_kid.rs</h2>
+<p class="lede">The plan: three macros (<code>FILENAME</code>, <code>CODE</code>, <code>CLONE</code>), one comment, no function written outside a macro. <code>main</code> only exists once <code>CLONE!()</code> is expanded on the last line. It writes the file with <code>std::fs::write</code>.</p>
+<table class="lines"><tr id="en-g-1"><td class="n">1</td><td class="src"><code>macro_rules! FILENAME {</code></td><td class="ex"><p><b>Macro 1 of 3.</b> <code>macro_rules!</code> defines a macro, Rust's <code>#define</code>. It's defined <b>without</b> <code>!</code> and used <b>with</b> it: <code>FILENAME!()</code>.</p></td></tr>
+<tr id="en-g-2"><td class="n">2</td><td class="src"><code>() =&gt; {&quot;Grace_kid.rs&quot;};</code></td><td class="ex"><p>The macro's only rule: "when called with nothing, <code>()</code>, turn into <code>"Grace_kid.rs"</code>".</p>
+<p>The <code>;</code> after <code>}</code> separates rules. It's <b>not</b> part of the result.</p></td></tr>
+<tr id="en-g-3"><td class="n">3</td><td class="src"><code>}</code></td><td class="ex"><p>End of <code>FILENAME</code>.</p></td></tr>
+<tr id="en-g-5"><td class="n">5</td><td class="src"><code>macro_rules! CODE {</code></td><td class="ex"><p><b>Macro 2 of 3.</b> It holds the copy of the file.</p></td></tr>
+<tr id="en-g-6"><td class="n">6</td><td class="src"><code>() =&gt; {</code></td><td class="ex"><p>The rule. Its result is on the next line.</p></td></tr>
+<tr id="en-g-7"><td class="n">7</td><td class="src"><details class="long"><summary><code>&quot;macro_rules! FILENAME {{\n    () =&gt; {{\&quot;Grace_kid.rs\&quot;}};\n}}\n\nmacro_rules! CODE {{\n    () =…</code></summary><pre class="full">&quot;macro_rules! FILENAME {{\n    () =&gt; {{\&quot;Grace_kid.rs\&quot;}};\n}}\n\nmacro_rules! CODE {{\n    () =&gt; {{\n        {:?}\n    }};\n}}\n\nmacro_rules! CLONE {{\n    () =&gt; {{\n        fn main() {{\n            if std::fs::write(FILENAME!(), format!(CODE!(), CODE!())).is_err(){{\n                std::process::exit(1);\n            }}\n        }}\n    }};\n}}\n// now we run the magic\nCLONE!();\n&quot;</pre></details></td><td class="ex"><p>The whole file, written as a <b>format</b> (idea 4), with one hole: <code>{:?}</code>, where this literal goes. Because it's a format:</p>
+<table class="mini"><tr><td><code>{</code> <code>}</code></td><td><code>{{</code> <code>}}</code></td><td>a real brace, not a hole</td></tr>
+<tr><td><code>"</code></td><td><code>\"</code></td><td>a quote inside the text</td></tr>
+<tr><td>line break</td><td><code>\n</code></td><td>it must be on one line</td></tr>
+<tr><td>this literal</td><td><code>{:?}</code></td><td>the hole, with no quotes: <code>{:?}</code> adds them</td></tr></table>
+<p>No <code>;</code> after the literal: <code>CODE!()</code> is used <b>inside</b> <code>format!(...)</code>, and a <code>;</code> there is "trailing semicolon in macro used in expression position", an error with <code>-D warnings</code>.</p></td></tr>
+<tr id="en-g-8"><td class="n">8</td><td class="src"><code>};</code></td><td class="ex"><p>End of the rule. This <code>;</code> is outside the braces, so it's fine.</p></td></tr>
+<tr id="en-g-9"><td class="n">9</td><td class="src"><code>}</code></td><td class="ex"><p>End of <code>CODE</code>.</p></td></tr>
+<tr id="en-g-11"><td class="n">11</td><td class="src"><code>macro_rules! CLONE {</code></td><td class="ex"><p><b>Macro 3 of 3.</b> Its result is the whole <code>main</code> function. That's how Grace has no function written in the source: <code>main</code> only appears when <code>CLONE!()</code> is expanded on line 21.</p></td></tr>
+<tr id="en-g-12"><td class="n">12</td><td class="src"><code>() =&gt; {</code></td><td class="ex"><p>The rule: lines 13 to 17 are its result.</p></td></tr>
+<tr id="en-g-13"><td class="n">13</td><td class="src"><code>fn main() {</code></td><td class="ex"><p><code>main</code>, but only as part of the recipe. Nothing exists yet.</p></td></tr>
+<tr id="en-g-14"><td class="n">14</td><td class="src"><code>if std::fs::write(FILENAME!(), format!(CODE!(), CODE!())).is_err(){</code></td><td class="ex"><p><b>Does everything.</b> Read it from the inside out:</p>
+<ul><li><code>format!(CODE!(), CODE!())</code>: the 1st <code>CODE!()</code> is the format, the 2nd fills its <code>{:?}</code> hole, in quotes. <code>format!</code> is like <code>print!</code>, but it returns a <code>String</code> instead of printing (like <code>sprintf</code>, with no size to give).</li><li><code>std::fs::write(FILENAME!(), ...)</code>: creates <code>Grace_kid.rs</code> (or empties it), writes the text and closes it (idea 7).</li><li><code>.is_err()</code>: true if writing failed (idea 6). Checking it uses the <code>Result</code>, so there's no warning.</li></ul></td></tr>
+<tr id="en-g-15"><td class="n">15</td><td class="src"><code>std::process::exit(1);</code></td><td class="ex"><p>Ends the program with exit code 1, like <code>return (1);</code> in C (Rust's <code>main</code> returns nothing). A clean exit instead of a crash, as the subject asks.</p></td></tr>
+<tr id="en-g-16"><td class="n">16</td><td class="src"><code>}</code></td><td class="ex"><p>End of the <code>if</code>.</p></td></tr>
+<tr id="en-g-17"><td class="n">17</td><td class="src"><code>}</code></td><td class="ex"><p>End of <code>main</code>.</p></td></tr>
+<tr id="en-g-18"><td class="n">18</td><td class="src"><code>};</code></td><td class="ex"><p>End of the rule.</p></td></tr>
+<tr id="en-g-19"><td class="n">19</td><td class="src"><code>}</code></td><td class="ex"><p>End of <code>CLONE</code>. So far lines 1 to 19 are only recipes: there's nothing in the program yet.</p></td></tr>
+<tr id="en-g-20"><td class="n">20</td><td class="src"><code>// now we run the magic</code></td><td class="ex"><p>The only comment the subject allows. It's also in the text, so it appears in <code>Grace_kid.rs</code>.</p></td></tr>
+<tr id="en-g-21"><td class="n">21</td><td class="src"><code>CLONE!();</code></td><td class="ex"><p><b>Using the macro.</b> Rust pastes <code>fn main() { ... }</code> here, and that's when <code>main</code> really exists. At the top level of a file, a macro called with <code>()</code> needs a <code>;</code>.</p></td></tr></table>
+</section>
+<section id="en-sully">
+<h2>Sully.rs: writes and runs a copy of itself with a smaller number</h2>
+<p class="lede">The plan: the counter is in the source (<code>let mut i = 5;</code>). The program subtracts 1, writes its own source into <code>Sully_4.rs</code> with that number, then compiles and runs it with <code>rustc</code> through <code>sh</code>. Each kid does the same, down to <code>Sully_0</code>, which stops.</p>
+<table class="lines"><tr id="en-s-1"><td class="n">1</td><td class="src"><code>macro_rules! CODE {</code></td><td class="ex"><p>The copy of the file, in a macro like Grace's <code>CODE</code>, so it can be used as a format (idea 4). Sully needs no <code>FILENAME</code> (the name changes every time) and no <code>CLONE</code> (a normal <code>main</code> is allowed).</p></td></tr>
+<tr id="en-s-2"><td class="n">2</td><td class="src"><code>() =&gt; {</code></td><td class="ex"><p>The rule. Its result is on the next line.</p></td></tr>
+<tr id="en-s-3"><td class="n">3</td><td class="src"><details class="long"><summary><code>&quot;macro_rules! CODE {{\n    () =&gt; {{\n        {:?}\n    }};\n}}\n\nfn main(){{\n    let mut i = {…</code></summary><pre class="full">&quot;macro_rules! CODE {{\n    () =&gt; {{\n        {:?}\n    }};\n}}\n\nfn main(){{\n    let mut i = {1};\n    i -= 1;\n    if i &lt; 0{{\n        return;\n    }}\n    let filename = format!(\&quot;Sully_{{}}.rs\&quot;, i);\n    if std::fs::write(&amp;filename, format!(CODE!(), CODE!(), i)).is_err(){{\n        std::process::exit(1);\n    }}\n    let command = format!(\&quot;rustc -D warnings {{}} -o Sully_{{1}} &amp;&amp; ./Sully_{{1}}\&quot;, filename, i);\n    let status = std::process::Command::new(\&quot;sh\&quot;)\n        .arg(\&quot;-c\&quot;)\n        .arg(&amp;command)\n        .status()\n        .unwrap();\n    if !status.success(){{\n        std::process::exit(1);\n    }}\n}}\n&quot;</pre></details></td><td class="ex"><p>The whole file as a format, with the same rules as Grace (<code>{{</code> <code>}}</code>, <code>\"</code>, <code>\n</code>), but with <b>two</b> holes:</p>
+<table class="mini"><tr><td><code>{:?}</code></td><td>value 0</td><td>this same text, in quotes</td></tr>
+<tr><td><code>{1}</code></td><td>value 1</td><td>the number, in <code>let mut i = {1};</code></td></tr></table>
+<p>The kid's own holes are doubled too: <code>Sully_{{}}.rs</code> here becomes <code>Sully_{}.rs</code> in the kid, and <code>{{1}}</code> becomes <code>{1}</code>.</p></td></tr>
+<tr id="en-s-4"><td class="n">4</td><td class="src"><code>};</code></td><td class="ex"><p>End of the rule.</p></td></tr>
+<tr id="en-s-5"><td class="n">5</td><td class="src"><code>}</code></td><td class="ex"><p>End of <code>CODE</code>.</p></td></tr>
+<tr id="en-s-7"><td class="n">7</td><td class="src"><code>fn main(){</code></td><td class="ex"><p>The program starts here.</p></td></tr>
+<tr id="en-s-8"><td class="n">8</td><td class="src"><code>let mut i = 5;</code></td><td class="ex"><p>The counter. Variables can't change unless they're declared <code>mut</code>. In the kids this is the only line that's different.</p></td></tr>
+<tr id="en-s-9"><td class="n">9</td><td class="src"><code>i -= 1;</code></td><td class="ex"><p>Rust has no <code>--</code> or <code>++</code>. Subtracting first means <code>Sully</code> (5) writes <code>Sully_4</code>, <code>Sully_4</code> writes <code>Sully_3</code>, and so on.</p></td></tr>
+<tr id="en-s-10"><td class="n">10</td><td class="src"><code>if i &lt; 0{</code></td><td class="ex"><p>No parentheses around the condition (Rust warns about them, and <code>-D warnings</code> makes it an error), and the braces are mandatory. It's only true in <code>Sully_0</code>: 0 → -1.</p></td></tr>
+<tr id="en-s-11"><td class="n">11</td><td class="src"><code>return;</code></td><td class="ex"><p><code>main</code> returns nothing, so just <code>return;</code>. The exit code is 0. <b>This stops the chain</b>, so there's no <code>Sully_-1</code>.</p></td></tr>
+<tr id="en-s-12"><td class="n">12</td><td class="src"><code>}</code></td><td class="ex"><p>End of the <code>if</code>.</p></td></tr>
+<tr id="en-s-13"><td class="n">13</td><td class="src"><code>let filename = format!(&quot;Sully_{}.rs&quot;, i);</code></td><td class="ex"><p>Builds the name, like <code>"Sully_4.rs"</code>. <code>format!</code> returns a <code>String</code> that grows by itself (idea 2), so no <code>char filename[20]</code> is needed. Here <code>{}</code> is a real hole.</p></td></tr>
+<tr id="en-s-14"><td class="n">14</td><td class="src"><code>if std::fs::write(&amp;filename, format!(CODE!(), CODE!(), i)).is_err(){</code></td><td class="ex"><p>Writes the kid, like Grace line 14. The values: <code>CODE!()</code> goes into <code>{:?}</code> (value 0) and <code>i</code> into <code>{1}</code> (value 1). If writing fails, <code>.is_err()</code> is true (idea 6).</p>
+<p><code>&amp;filename</code> lends the name. Without <code>&amp;</code>, <code>fs::write</code> would take it, and line 17 couldn't use it any more.</p></td></tr>
+<tr id="en-s-15"><td class="n">15</td><td class="src"><code>std::process::exit(1);</code></td><td class="ex"><p>Exit code 1 instead of a crash, like <code>return (1);</code> in C.</p></td></tr>
+<tr id="en-s-16"><td class="n">16</td><td class="src"><code>}</code></td><td class="ex"><p>End of the <code>if</code>.</p></td></tr>
+<tr id="en-s-17"><td class="n">17</td><td class="src"><code>let command = format!(&quot;rustc -D warnings {} -o Sully_{1} &amp;&amp; ./Sully_{1}&quot;, filename, i);</code></td><td class="ex"><p>The command for the shell, like <code>rustc -D warnings Sully_4.rs -o Sully_4 &amp;&amp; ./Sully_4</code>. <code>{}</code> takes the next value (<code>filename</code>); <code>{1}</code> takes value 1 (<code>i</code>), twice, like <code>%1$d</code> in C.</p>
+<p><code>-D warnings</code> compiles the kid the same way the Makefile compiles <code>Sully</code>.</p></td></tr>
+<tr id="en-s-18"><td class="n">18</td><td class="src"><code>let status = std::process::Command::new(&quot;sh&quot;)</code></td><td class="ex"><p>From here to line 22: run the command (idea 7). <code>Command</code> starts one program, <code>sh</code>, because the command uses <code>&amp;&amp;</code>. The result is kept in <code>status</code>, to check it on line 23.</p></td></tr>
+<tr id="en-s-19"><td class="n">19</td><td class="src"><code>.arg(&quot;-c&quot;)</code></td><td class="ex"><p>A flag for <code>sh</code>, not for <code>rustc</code>: "run the next argument as a command".</p></td></tr>
+<tr id="en-s-20"><td class="n">20</td><td class="src"><code>.arg(&amp;command)</code></td><td class="ex"><p>The command text. Together: <code>sh -c "rustc ... &amp;&amp; ./Sully_4"</code>.</p></td></tr>
+<tr id="en-s-21"><td class="n">21</td><td class="src"><code>.status()</code></td><td class="ex"><p>Runs it and <b>waits</b> until it finishes, like <code>system()</code>. That's why the whole chain runs before the first <code>Sully</code> ends.</p></td></tr>
+<tr id="en-s-22"><td class="n">22</td><td class="src"><code>.unwrap();</code></td><td class="ex"><p>Crashes only if <code>sh</code> itself couldn't be started (idea 6). If <code>sh</code> ran, it gives back its exit status, <b>even when the command inside failed</b>: that's checked on the next line.</p></td></tr>
+<tr id="en-s-23"><td class="n">23</td><td class="src"><code>if !status.success(){</code></td><td class="ex"><p><code>success()</code> is true when the command exited with 0. With <code>&amp;&amp;</code>, that means <code>rustc</code> worked <b>and</b> the kid returned 0, so a failure anywhere further down the chain counts too. <code>!</code> means "not".</p></td></tr>
+<tr id="en-s-24"><td class="n">24</td><td class="src"><code>std::process::exit(1);</code></td><td class="ex"><p>Ends the program right away with exit code 1, like <code>return (1);</code> in C. <code>main</code> returns nothing in Rust, so <code>return 1;</code> doesn't work. The 1 travels up the chain: each parent sees its kid fail and exits with 1 too.</p></td></tr>
+<tr id="en-s-25"><td class="n">25</td><td class="src"><code>}</code></td><td class="ex"><p>End of the <code>if</code>.</p></td></tr>
+<tr id="en-s-26"><td class="n">26</td><td class="src"><code>}</code></td><td class="ex"><p>End of <code>main</code>: exit code 0.</p></td></tr></table>
+</section>
+</div>
+<div class="lang" id="lang-es" hidden lang="es">
+<h1>Colleen.rs, Grace.rs y Sully.rs, línea a línea</h1>
+<p class="lede">Cada línea de código de los tres archivos de Rust (el bonus), con lo que hace y <b>por qué está ahí</b>. Las líneas vacías se saltan aquí, pero recuerda que el quine también tiene que reproducirlas; por eso los números de línea saltan. El código de esta página se lee de los propios archivos, así que coincide exactamente con ellos. Empieza por las 8 ideas de abajo: las explicaciones de cada línea se refieren a ellas todo el rato.</p>
+<nav><a href="#es-basics">Las 8 ideas</a><a href="#es-colleen">Colleen.rs</a><a href="#es-grace">Grace.rs</a><a href="#es-sully">Sully.rs</a></nav>
+<section id="es-basics"><h2>Lee esto primero: 8 ideas de las que depende todo lo demás</h2>
+<div class="cards">
+<div class="card"><h3>1. El <code>!</code>: macros</h3>
+<p>Un nombre seguido de <code>!</code> es una <b>macro</b>, no una función: <code>print!</code>, <code>format!</code>, <code>macro_rules!</code>. El compilador la cambia por otro código <b>antes</b> de compilar, como un <code>#define</code> de C, pero más listo.</p>
+<p><code>print!</code> es una macro porque acepta cualquier número de valores de cualquier tipo, y porque revisa el formato al compilar.</p>
+<p>En Rust no existe <code>print</code> sin <code>!</code>, y no hace falta ningún <code>#include</code>: la librería estándar siempre está.</p></div>
+<div class="card"><h3>2. <code>&amp;str</code> y <code>String</code></h3>
+<table class="mini"><tr><td><code>&amp;str</code></td><td>una <b>referencia</b> a un texto: dirección + longitud. Solo lectura. Un literal como <code>"hi"</code> es un <code>&amp;str</code>.</td></tr>
+<tr><td><code>String</code></td><td>un texto que <b>es dueño</b> de su memoria y crece solo. <code>format!</code> devuelve uno.</td></tr></table>
+<p><code>&amp;</code> significa "préstalo": la función puede leer el valor, pero quien llama se lo queda. Sin <code>&amp;</code>, el valor <b>se mueve</b> y quien llama ya no puede usarlo.</p>
+<p>Nunca das un tamaño como <code>char name[20]</code>, y nunca haces <code>free</code>: Rust libera un <code>String</code> al final de su bloque.</p></div>
+<div class="card"><h3>3. Huecos en un formato</h3>
+<p>Un formato es un texto con huecos para rellenar:</p>
+<table class="mini"><tr><td><code>{}</code></td><td>el siguiente valor, impreso normal</td></tr>
+<tr><td><code>{:?}</code></td><td>el siguiente valor, en estilo <b>debug</b>: un texto sale con sus comillas y con <code>\n</code> <code>\"</code> visibles, tal cual lo escribirías en el código</td></tr>
+<tr><td><code>{1}</code></td><td>el valor número 1 (contando desde 0), como <code>%2$d</code> en C. Se puede usar muchas veces.</td></tr>
+<tr><td><code>{{</code> <code>}}</code></td><td>una <code>{</code> o <code>}</code> de verdad, no un hueco</td></tr></table>
+<pre>format!("{} {:?}", "hi", "hi")   // hi "hi"</pre></div>
+<div class="card"><h3>4. El formato tiene que ser un literal</h3>
+<p><code>print!(s, ...)</code> con una variable <code>s</code> no compila: la macro lee el formato <b>al compilar</b>, así que tiene que estar escrito ahí mismo.</p>
+<p>También vale una macro que se convierte en un literal: <code>format!(CODE!(), ...)</code>. Por eso Grace y Sully guardan su texto en un <code>macro_rules!</code>, y Colleen usa un formato corto y fijo.</p>
+<p>Solo se buscan huecos en el <b>formato</b>. Un valor que se pasa a un hueco se imprime tal cual, así que sus llaves no hay que duplicarlas.</p></div>
+<div class="card"><h3>5. Slices (trozos)</h3>
+<p><code>&amp;s[..n]</code> es el texto desde el principio hasta la posición <code>n</code> (sin incluirla). <code>&amp;s[n..]</code> es desde <code>n</code> hasta el final.</p>
+<pre>let s = "hello world";
+&amp;s[..5]   // "hello"
+&amp;s[5..]   // " world"</pre>
+<p>Las posiciones cuentan <b>bytes</b>, y un salto de línea es 1 byte. No se copia nada: un slice es un <code>&amp;str</code> nuevo que apunta al mismo texto.</p></div>
+<div class="card"><h3>6. <code>Result</code> y <code>.unwrap()</code></h3>
+<p>Lo que puede fallar, como escribir un archivo, devuelve un <code>Result</code>: o <code>Ok</code> o <code>Err(error)</code>.</p>
+<p>Ignorar un <code>Result</code> es un warning, y el <code>-D warnings</code> del Makefile convierte cada warning en un <b>error</b>.</p>
+<p><code>.unwrap()</code> = "esto debería haber funcionado: si funcionó, sigue; si falló, revienta con el error". Como comprobar <code>if (!file) return (1);</code> en C.</p></div>
+<div class="card"><h3>7. Archivos y comandos</h3>
+<table class="mini"><tr><td><code>std::fs::write(nombre, texto)</code></td><td>crea (o vacía) un archivo, escribe y lo cierra. <code>fopen</code> + <code>fprintf</code> + <code>fclose</code> en uno.</td></tr>
+<tr><td><code>std::process::Command</code></td><td>arranca <b>un</b> programa con sus argumentos</td></tr></table>
+<p>La ruta completa <code>std::...</code> sustituye a una línea <code>use</code>. Para ejecutar <code>rustc x &amp;&amp; ./x</code> arrancas <code>sh -c "..."</code>, porque <code>&amp;&amp;</code> es sintaxis de la shell. El <code>system()</code> de C hace lo mismo por dentro.</p></div>
+<div class="card"><h3>8. El truco del quine</h3>
+<p>Guarda <b>una</b> copia del archivo como texto, con un <b>hueco</b> donde va ese mismo texto. No puede contenerse a sí mismo, así que el hueco se queda vacío.</p>
+<p>Luego imprime el texto <b>dos veces</b>:</p>
+<ul><li>normal (<code>{}</code>), así sale como el código del programa;</li><li>en estilo debug (<code>{:?}</code>) en el hueco, así sale como el literal entre comillas.</li></ul>
+<p>Por eso el literal del archivo tiene que ser <b>byte a byte</b> igual a lo que imprime <code>{:?}</code>: una sola línea, <code>\n</code> para los saltos de línea, <code>\"</code> para las comillas.</p></div>
+</div></section>
+<section id="es-colleen">
+<h2>Colleen.rs: imprime su propio código por pantalla</h2>
+<p class="lede">El plan: <code>main</code> llama a <code>print_all</code> con el texto, y un solo <code>print!</code> imprime el archivo entero en tres trozos. Pulsa la línea larga 8 para verla entera.</p>
+<table class="lines"><tr id="es-c-1"><td class="n">1</td><td class="src"><code>// outside comment</code></td><td class="ex"><p>Un <b>comentario</b>: Rust ignora todo lo que hay después de <code>//</code> hasta el final de la línea. El subject pide un comentario fuera de <code>main</code>.</p></td></tr>
+<tr id="es-c-2"><td class="n">2</td><td class="src"><code>fn print_all(str: &amp;str){</code></td><td class="ex"><p>La segunda función que pide el subject. Un parámetro: nombre <code>str</code>, tipo <code>&amp;str</code>, una referencia a un texto (idea 2).</p>
+<p><code>str</code> también es el nombre de un tipo, pero Rust separa tipos y variables, así que se puede. El nombre va en snake_case porque Rust avisa con camelCase (<code>printAll</code>), y <code>-D warnings</code> lo convierte en error.</p></td></tr>
+<tr id="es-c-3"><td class="n">3</td><td class="src"><code>print!(&quot;{}{:?}{}&quot;, &amp;str[..149], str, &amp;str[149..]);</code></td><td class="ex"><p><b>El quine entero en una línea.</b> El formato <code>"{}{:?}{}"</code> tiene 3 huecos, que se rellenan en orden (idea 3):</p>
+<table class="mini"><tr><td><code>&amp;str[..149]</code></td><td><code>{}</code></td><td>el archivo hasta <code>let str = </code></td></tr>
+<tr><td><code>str</code></td><td><code>{:?}</code></td><td>el texto entero, entre comillas: el literal de la línea 8</td></tr>
+<tr><td><code>&amp;str[149..]</code></td><td><code>{}</code></td><td><code>;</code> luego <code>print_all(str);</code> luego <code>}</code></td></tr></table>
+<p><b>149</b> es el número de bytes antes del hueco (idea 5), contando cada salto de línea como 1. Si cambias algo antes del hueco, vuelve a contar y cambia <b>los dos</b> 149: aquí y en la copia de dentro del texto.</p>
+<p><code>print!</code>, no <code>println!</code>: el texto ya acaba en <code>\n</code>, <code>println!</code> añadiría otro.</p></td></tr>
+<tr id="es-c-4"><td class="n">4</td><td class="src"><code>}</code></td><td class="ex"><p>Fin de <code>print_all</code>.</p></td></tr>
+<tr id="es-c-6"><td class="n">6</td><td class="src"><code>fn main(){</code></td><td class="ex"><p>El programa empieza aquí.</p></td></tr>
+<tr id="es-c-7"><td class="n">7</td><td class="src"><code>// inside comment</code></td><td class="ex"><p>El segundo comentario que pide el subject, dentro de <code>main</code>.</p></td></tr>
+<tr id="es-c-8"><td class="n">8</td><td class="src"><details class="long"><summary><code>let str = &quot;// outside comment\nfn print_all(str: &amp;str){\n    print!(\&quot;{}{:?}{}\&quot;, &amp;str[..149], s…</code></summary><pre class="full">let str = &quot;// outside comment\nfn print_all(str: &amp;str){\n    print!(\&quot;{}{:?}{}\&quot;, &amp;str[..149], str, &amp;str[149..]);\n}\n\nfn main(){\n    // inside comment\n    let str = ;\n    print_all(str);\n}\n&quot;;</pre></details></td><td class="ex"><p>La copia del archivo. <code>let</code> crea una variable. No se escribe el tipo: Rust deduce <code>&amp;str</code>, porque un literal es un <code>&amp;str</code>.</p>
+<p>El texto es el archivo entero <b>con un hueco</b>. Busca <code>let str = ;</code> dentro: no hay nada entre <code>=</code> y <code>;</code>. Así el texto nunca se contiene a sí mismo (idea 8). Su contenido son 173 bytes; el literal largo que ves aquí solo existe en el archivo, no dentro del texto.</p>
+<p>Va en una sola línea, con <code>\n</code> y <code>\"</code>, porque así es exactamente como lo imprime <code>{:?}</code> en la línea 3.</p></td></tr>
+<tr id="es-c-9"><td class="n">9</td><td class="src"><code>print_all(str);</code></td><td class="ex"><p>Llama a la función. Le pasa la referencia (dirección + longitud), el texto en sí no se copia.</p></td></tr>
+<tr id="es-c-10"><td class="n">10</td><td class="src"><code>}</code></td><td class="ex"><p>Fin de <code>main</code>. No devuelve nada, así que el código de salida es 0. El archivo acaba con un salto de línea, y el texto también, así que coinciden.</p></td></tr></table>
+</section>
+<section id="es-grace">
+<h2>Grace.rs: escribe su propio código en Grace_kid.rs</h2>
+<p class="lede">El plan: tres macros (<code>FILENAME</code>, <code>CODE</code>, <code>CLONE</code>), un comentario, ninguna función escrita fuera de una macro. <code>main</code> solo existe cuando se expande <code>CLONE!()</code> en la última línea. Escribe el archivo con <code>std::fs::write</code>.</p>
+<table class="lines"><tr id="es-g-1"><td class="n">1</td><td class="src"><code>macro_rules! FILENAME {</code></td><td class="ex"><p><b>Macro 1 de 3.</b> <code>macro_rules!</code> define una macro, el <code>#define</code> de Rust. Se define <b>sin</b> <code>!</code> y se usa <b>con</b> él: <code>FILENAME!()</code>.</p></td></tr>
+<tr id="es-g-2"><td class="n">2</td><td class="src"><code>() =&gt; {&quot;Grace_kid.rs&quot;};</code></td><td class="ex"><p>La única regla de la macro: "cuando te llamen sin nada, <code>()</code>, conviértete en <code>"Grace_kid.rs"</code>".</p>
+<p>El <code>;</code> después de <code>}</code> separa reglas. <b>No</b> forma parte del resultado.</p></td></tr>
+<tr id="es-g-3"><td class="n">3</td><td class="src"><code>}</code></td><td class="ex"><p>Fin de <code>FILENAME</code>.</p></td></tr>
+<tr id="es-g-5"><td class="n">5</td><td class="src"><code>macro_rules! CODE {</code></td><td class="ex"><p><b>Macro 2 de 3.</b> Guarda la copia del archivo.</p></td></tr>
+<tr id="es-g-6"><td class="n">6</td><td class="src"><code>() =&gt; {</code></td><td class="ex"><p>La regla. Su resultado está en la línea siguiente.</p></td></tr>
+<tr id="es-g-7"><td class="n">7</td><td class="src"><details class="long"><summary><code>&quot;macro_rules! FILENAME {{\n    () =&gt; {{\&quot;Grace_kid.rs\&quot;}};\n}}\n\nmacro_rules! CODE {{\n    () =…</code></summary><pre class="full">&quot;macro_rules! FILENAME {{\n    () =&gt; {{\&quot;Grace_kid.rs\&quot;}};\n}}\n\nmacro_rules! CODE {{\n    () =&gt; {{\n        {:?}\n    }};\n}}\n\nmacro_rules! CLONE {{\n    () =&gt; {{\n        fn main() {{\n            if std::fs::write(FILENAME!(), format!(CODE!(), CODE!())).is_err(){{\n                std::process::exit(1);\n            }}\n        }}\n    }};\n}}\n// now we run the magic\nCLONE!();\n&quot;</pre></details></td><td class="ex"><p>El archivo entero, escrito como un <b>formato</b> (idea 4), con un hueco: <code>{:?}</code>, donde va este literal. Como es un formato:</p>
+<table class="mini"><tr><td><code>{</code> <code>}</code></td><td><code>{{</code> <code>}}</code></td><td>una llave de verdad, no un hueco</td></tr>
+<tr><td><code>"</code></td><td><code>\"</code></td><td>unas comillas dentro del texto</td></tr>
+<tr><td>salto de línea</td><td><code>\n</code></td><td>tiene que ir en una sola línea</td></tr>
+<tr><td>este literal</td><td><code>{:?}</code></td><td>el hueco, sin comillas: <code>{:?}</code> las pone</td></tr></table>
+<p>Sin <code>;</code> después del literal: <code>CODE!()</code> se usa <b>dentro</b> de <code>format!(...)</code>, y un <code>;</code> ahí da "trailing semicolon in macro used in expression position", un error con <code>-D warnings</code>.</p></td></tr>
+<tr id="es-g-8"><td class="n">8</td><td class="src"><code>};</code></td><td class="ex"><p>Fin de la regla. Este <code>;</code> está fuera de las llaves, así que está bien.</p></td></tr>
+<tr id="es-g-9"><td class="n">9</td><td class="src"><code>}</code></td><td class="ex"><p>Fin de <code>CODE</code>.</p></td></tr>
+<tr id="es-g-11"><td class="n">11</td><td class="src"><code>macro_rules! CLONE {</code></td><td class="ex"><p><b>Macro 3 de 3.</b> Su resultado es la función <code>main</code> entera. Así Grace no tiene ninguna función escrita en el código: <code>main</code> solo aparece cuando se expande <code>CLONE!()</code> en la línea 21.</p></td></tr>
+<tr id="es-g-12"><td class="n">12</td><td class="src"><code>() =&gt; {</code></td><td class="ex"><p>La regla: las líneas 13 a 17 son su resultado.</p></td></tr>
+<tr id="es-g-13"><td class="n">13</td><td class="src"><code>fn main() {</code></td><td class="ex"><p><code>main</code>, pero solo como parte de la receta. Todavía no existe nada.</p></td></tr>
+<tr id="es-g-14"><td class="n">14</td><td class="src"><code>if std::fs::write(FILENAME!(), format!(CODE!(), CODE!())).is_err(){</code></td><td class="ex"><p><b>Lo hace todo.</b> Léela de dentro hacia fuera:</p>
+<ul><li><code>format!(CODE!(), CODE!())</code>: el 1.er <code>CODE!()</code> es el formato, el 2.º rellena su hueco <code>{:?}</code>, entre comillas. <code>format!</code> es como <code>print!</code>, pero devuelve un <code>String</code> en vez de imprimir (como <code>sprintf</code>, sin tamaño que dar).</li><li><code>std::fs::write(FILENAME!(), ...)</code>: crea <code>Grace_kid.rs</code> (o lo vacía), escribe el texto y lo cierra (idea 7).</li><li><code>.is_err()</code>: es cierto si no se pudo escribir (idea 6). Comprobarlo usa el <code>Result</code>, así que no hay warning.</li></ul></td></tr>
+<tr id="es-g-15"><td class="n">15</td><td class="src"><code>std::process::exit(1);</code></td><td class="ex"><p>Termina el programa con código de salida 1, como <code>return (1);</code> en C (el <code>main</code> de Rust no devuelve nada). Una salida limpia en vez de reventar, como pide el subject.</p></td></tr>
+<tr id="es-g-16"><td class="n">16</td><td class="src"><code>}</code></td><td class="ex"><p>Fin del <code>if</code>.</p></td></tr>
+<tr id="es-g-17"><td class="n">17</td><td class="src"><code>}</code></td><td class="ex"><p>Fin de <code>main</code>.</p></td></tr>
+<tr id="es-g-18"><td class="n">18</td><td class="src"><code>};</code></td><td class="ex"><p>Fin de la regla.</p></td></tr>
+<tr id="es-g-19"><td class="n">19</td><td class="src"><code>}</code></td><td class="ex"><p>Fin de <code>CLONE</code>. Hasta aquí las líneas 1 a 19 son solo recetas: todavía no hay nada en el programa.</p></td></tr>
+<tr id="es-g-20"><td class="n">20</td><td class="src"><code>// now we run the magic</code></td><td class="ex"><p>El único comentario que permite el subject. También está en el texto, así que aparece en <code>Grace_kid.rs</code>.</p></td></tr>
+<tr id="es-g-21"><td class="n">21</td><td class="src"><code>CLONE!();</code></td><td class="ex"><p><b>Usar la macro.</b> Rust pega aquí <code>fn main() { ... }</code>, y es entonces cuando <code>main</code> existe de verdad. En el nivel superior de un archivo, una macro llamada con <code>()</code> necesita un <code>;</code>.</p></td></tr></table>
+</section>
+<section id="es-sully">
+<h2>Sully.rs: escribe y ejecuta una copia de sí mismo con un número menor</h2>
+<p class="lede">El plan: el contador está en el código (<code>let mut i = 5;</code>). El programa resta 1, escribe su propio código en <code>Sully_4.rs</code> con ese número, y luego lo compila y lo ejecuta con <code>rustc</code> a través de <code>sh</code>. Cada hijo hace lo mismo, hasta <code>Sully_0</code>, que para.</p>
+<table class="lines"><tr id="es-s-1"><td class="n">1</td><td class="src"><code>macro_rules! CODE {</code></td><td class="ex"><p>La copia del archivo, en una macro como el <code>CODE</code> de Grace, para poder usarla como formato (idea 4). Sully no necesita <code>FILENAME</code> (el nombre cambia cada vez) ni <code>CLONE</code> (se permite un <code>main</code> normal).</p></td></tr>
+<tr id="es-s-2"><td class="n">2</td><td class="src"><code>() =&gt; {</code></td><td class="ex"><p>La regla. Su resultado está en la línea siguiente.</p></td></tr>
+<tr id="es-s-3"><td class="n">3</td><td class="src"><details class="long"><summary><code>&quot;macro_rules! CODE {{\n    () =&gt; {{\n        {:?}\n    }};\n}}\n\nfn main(){{\n    let mut i = {…</code></summary><pre class="full">&quot;macro_rules! CODE {{\n    () =&gt; {{\n        {:?}\n    }};\n}}\n\nfn main(){{\n    let mut i = {1};\n    i -= 1;\n    if i &lt; 0{{\n        return;\n    }}\n    let filename = format!(\&quot;Sully_{{}}.rs\&quot;, i);\n    if std::fs::write(&amp;filename, format!(CODE!(), CODE!(), i)).is_err(){{\n        std::process::exit(1);\n    }}\n    let command = format!(\&quot;rustc -D warnings {{}} -o Sully_{{1}} &amp;&amp; ./Sully_{{1}}\&quot;, filename, i);\n    let status = std::process::Command::new(\&quot;sh\&quot;)\n        .arg(\&quot;-c\&quot;)\n        .arg(&amp;command)\n        .status()\n        .unwrap();\n    if !status.success(){{\n        std::process::exit(1);\n    }}\n}}\n&quot;</pre></details></td><td class="ex"><p>El archivo entero como formato, con las mismas reglas que Grace (<code>{{</code> <code>}}</code>, <code>\"</code>, <code>\n</code>), pero con <b>dos</b> huecos:</p>
+<table class="mini"><tr><td><code>{:?}</code></td><td>valor 0</td><td>este mismo texto, entre comillas</td></tr>
+<tr><td><code>{1}</code></td><td>valor 1</td><td>el número, en <code>let mut i = {1};</code></td></tr></table>
+<p>Los huecos propios del hijo también van duplicados: <code>Sully_{{}}.rs</code> aquí se convierte en <code>Sully_{}.rs</code> en el hijo, y <code>{{1}}</code> en <code>{1}</code>.</p></td></tr>
+<tr id="es-s-4"><td class="n">4</td><td class="src"><code>};</code></td><td class="ex"><p>Fin de la regla.</p></td></tr>
+<tr id="es-s-5"><td class="n">5</td><td class="src"><code>}</code></td><td class="ex"><p>Fin de <code>CODE</code>.</p></td></tr>
+<tr id="es-s-7"><td class="n">7</td><td class="src"><code>fn main(){</code></td><td class="ex"><p>El programa empieza aquí.</p></td></tr>
+<tr id="es-s-8"><td class="n">8</td><td class="src"><code>let mut i = 5;</code></td><td class="ex"><p>El contador. Las variables no se pueden cambiar si no se declaran <code>mut</code>. En los hijos es la única línea que cambia.</p></td></tr>
+<tr id="es-s-9"><td class="n">9</td><td class="src"><code>i -= 1;</code></td><td class="ex"><p>Rust no tiene <code>--</code> ni <code>++</code>. Restar primero hace que <code>Sully</code> (5) escriba <code>Sully_4</code>, <code>Sully_4</code> escriba <code>Sully_3</code>, y así.</p></td></tr>
+<tr id="es-s-10"><td class="n">10</td><td class="src"><code>if i &lt; 0{</code></td><td class="ex"><p>Sin paréntesis alrededor de la condición (Rust avisa, y <code>-D warnings</code> lo convierte en error), y las llaves son obligatorias. Solo es cierto en <code>Sully_0</code>: 0 → -1.</p></td></tr>
+<tr id="es-s-11"><td class="n">11</td><td class="src"><code>return;</code></td><td class="ex"><p><code>main</code> no devuelve nada, así que solo <code>return;</code>. El código de salida es 0. <b>Esto corta la cadena</b>, así que no hay <code>Sully_-1</code>.</p></td></tr>
+<tr id="es-s-12"><td class="n">12</td><td class="src"><code>}</code></td><td class="ex"><p>Fin del <code>if</code>.</p></td></tr>
+<tr id="es-s-13"><td class="n">13</td><td class="src"><code>let filename = format!(&quot;Sully_{}.rs&quot;, i);</code></td><td class="ex"><p>Construye el nombre, como <code>"Sully_4.rs"</code>. <code>format!</code> devuelve un <code>String</code> que crece solo (idea 2), así que no hace falta <code>char filename[20]</code>. Aquí <code>{}</code> es un hueco de verdad.</p></td></tr>
+<tr id="es-s-14"><td class="n">14</td><td class="src"><code>if std::fs::write(&amp;filename, format!(CODE!(), CODE!(), i)).is_err(){</code></td><td class="ex"><p>Escribe el hijo, como la línea 14 de Grace. Los valores: <code>CODE!()</code> va a <code>{:?}</code> (valor 0) e <code>i</code> a <code>{1}</code> (valor 1). Si no se puede escribir, <code>.is_err()</code> es cierto (idea 6).</p>
+<p><code>&amp;filename</code> presta el nombre. Sin <code>&amp;</code>, <code>fs::write</code> se lo quedaría, y la línea 17 ya no podría usarlo.</p></td></tr>
+<tr id="es-s-15"><td class="n">15</td><td class="src"><code>std::process::exit(1);</code></td><td class="ex"><p>Código de salida 1 en vez de reventar, como <code>return (1);</code> en C.</p></td></tr>
+<tr id="es-s-16"><td class="n">16</td><td class="src"><code>}</code></td><td class="ex"><p>Fin del <code>if</code>.</p></td></tr>
+<tr id="es-s-17"><td class="n">17</td><td class="src"><code>let command = format!(&quot;rustc -D warnings {} -o Sully_{1} &amp;&amp; ./Sully_{1}&quot;, filename, i);</code></td><td class="ex"><p>El comando para la shell, como <code>rustc -D warnings Sully_4.rs -o Sully_4 &amp;&amp; ./Sully_4</code>. <code>{}</code> coge el siguiente valor (<code>filename</code>); <code>{1}</code> coge el valor 1 (<code>i</code>), dos veces, como <code>%1$d</code> en C.</p>
+<p><code>-D warnings</code> compila el hijo igual que el Makefile compila <code>Sully</code>.</p></td></tr>
+<tr id="es-s-18"><td class="n">18</td><td class="src"><code>let status = std::process::Command::new(&quot;sh&quot;)</code></td><td class="ex"><p>De aquí a la línea 22: ejecutar el comando (idea 7). <code>Command</code> arranca un programa, <code>sh</code>, porque el comando usa <code>&amp;&amp;</code>. El resultado se guarda en <code>status</code>, para comprobarlo en la línea 23.</p></td></tr>
+<tr id="es-s-19"><td class="n">19</td><td class="src"><code>.arg(&quot;-c&quot;)</code></td><td class="ex"><p>Una opción de <code>sh</code>, no de <code>rustc</code>: "ejecuta el siguiente argumento como un comando".</p></td></tr>
+<tr id="es-s-20"><td class="n">20</td><td class="src"><code>.arg(&amp;command)</code></td><td class="ex"><p>El texto del comando. Todo junto: <code>sh -c "rustc ... &amp;&amp; ./Sully_4"</code>.</p></td></tr>
+<tr id="es-s-21"><td class="n">21</td><td class="src"><code>.status()</code></td><td class="ex"><p>Lo ejecuta y <b>espera</b> a que termine, como <code>system()</code>. Por eso toda la cadena se ejecuta antes de que acabe el primer <code>Sully</code>.</p></td></tr>
+<tr id="es-s-22"><td class="n">22</td><td class="src"><code>.unwrap();</code></td><td class="ex"><p>Solo revienta si no se pudo arrancar <code>sh</code> (idea 6). Si <code>sh</code> se ejecutó, devuelve su código de salida, <b>aunque el comando de dentro haya fallado</b>: eso se comprueba en la línea siguiente.</p></td></tr>
+<tr id="es-s-23"><td class="n">23</td><td class="src"><code>if !status.success(){</code></td><td class="ex"><p><code>success()</code> es cierto cuando el comando salió con 0. Con <code>&amp;&amp;</code>, eso significa que <code>rustc</code> funcionó <b>y</b> que el hijo devolvió 0, así que también cuenta un fallo en cualquier punto más abajo de la cadena. <code>!</code> significa "no".</p></td></tr>
+<tr id="es-s-24"><td class="n">24</td><td class="src"><code>std::process::exit(1);</code></td><td class="ex"><p>Termina el programa en el acto con código de salida 1, como <code>return (1);</code> en C. En Rust <code>main</code> no devuelve nada, así que <code>return 1;</code> no funciona. El 1 sube por la cadena: cada padre ve fallar a su hijo y sale también con 1.</p></td></tr>
+<tr id="es-s-25"><td class="n">25</td><td class="src"><code>}</code></td><td class="ex"><p>Fin del <code>if</code>.</p></td></tr>
+<tr id="es-s-26"><td class="n">26</td><td class="src"><code>}</code></td><td class="ex"><p>Fin de <code>main</code>: código de salida 0.</p></td></tr></table>
+</section>
+</div>
+</main>
+<button class="to-top" type="button" aria-label="Back to top" title="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.tabs button');
+  function show(lang, save) {
+    document.querySelectorAll('.lang').forEach(function (d) { d.hidden = d.id !== 'lang-' + lang; });
+    tabs.forEach(function (b) { b.setAttribute('aria-selected', b.dataset.lang === lang); });
+    document.documentElement.lang = lang;
+    var up = document.querySelector('.to-top'), label = lang === 'es' ? 'Volver arriba' : 'Back to top';
+    up.setAttribute('aria-label', label); up.title = label;
+    if (save) { try { localStorage.setItem('drquine-lang', lang); } catch (e) {} }
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.lang, true); }); });
+  var fromHash = (location.hash.match(/^#(en|es)-/) || [])[1];
+  var saved = null; try { saved = localStorage.getItem('drquine-lang'); } catch (e) {}
+  show(fromHash || saved || 'en', false);
+  var up = document.querySelector('.to-top');
+  function toggleUp() { up.classList.toggle('show', window.scrollY > 400); }
+  window.addEventListener('scroll', toggleUp, { passive: true });
+  toggleUp();
+  up.addEventListener('click', function () {
+    history.replaceState(null, '', location.pathname);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+</script>
+</body></html>
