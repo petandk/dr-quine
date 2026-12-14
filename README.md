@@ -10,6 +10,8 @@ plus a Rust version as the bonus.
 | **Grace**   | Writes its own source code to a file named `Grace_kid.<ext>`. |
 | **Sully**   | Writes a copy of itself, `Sully_X.<ext>`, then compiles and runs that copy. The original writes `Sully_5` (an exact copy); every copy lowers the integer by one before writing the next. Stops after `Sully_0`. |
 
+![The three C quines running: Colleen, Grace and Sully](assets/dr-quine-c.gif)
+
 ## Project layout
 
 ```
