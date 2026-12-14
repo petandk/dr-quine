@@ -8,7 +8,7 @@ plus a Rust version as the bonus.
 |-------------|--------------|
 | **Colleen** | Prints its own source code to standard output. |
 | **Grace**   | Writes its own source code to a file named `Grace_kid.<ext>`. |
-| **Sully**   | Writes a copy of itself, `Sully_X.<ext>`, with the integer lowered by one, then compiles and runs that copy. Starts at 5 and stops after `Sully_0`. |
+| **Sully**   | Writes a copy of itself, `Sully_X.<ext>`, then compiles and runs that copy. The original writes `Sully_5` (an exact copy); every copy lowers the integer by one before writing the next. Stops after `Sully_0`. |
 
 ## Project layout
 
@@ -77,8 +77,14 @@ cd C && make
 
 ./Grace && diff Grace.c Grace_kid.c         # no output: identical
 
-./Sully && ls Sully_*                       # Sully_0.c ... Sully_4.c and their binaries
+./Sully && ls Sully_*                       # Sully_0.c ... Sully_5.c and their binaries
 diff Sully.c Sully_0.c                      # only the value of i differs
+```
+
+The Sully count used in the correction (only the executable, in an empty folder):
+
+```sh
+mkdir -p tmp; cp Sully tmp/; cd tmp/; ./Sully ; ls -al | grep Sully | wc -l   # 13
 ```
 
 The same commands work in `ASM/` and `RUST/`, with `.s` or `.rs` instead of `.c`.
@@ -94,8 +100,10 @@ Each script in [tests/](tests/) takes the language as its argument
 - **Grace**: `Grace_kid` is identical to the source; there are exactly 3 macros
   (`#define`, NASM `%define`/`%macro`, or `macro_rules!`), exactly one comment, no
   declared function, and the program runs by calling a macro.
-- **Sully**: the source starts at 5; `Sully_4` to `Sully_0` are generated and no
-  `Sully_-1`; each file differs from the next only by the integer.
+- **Sully**: the source starts at 5; `Sully_5` to `Sully_0` are generated, `Sully_5`
+  is identical to the source, and there is no `Sully_-1`; each file differs from the
+  next only by the integer; and run alone in an empty folder, it leaves exactly 13
+  `Sully` files.
 
 ## How it works (in short)
 
@@ -110,6 +118,15 @@ Rust works the same way with its own format syntax. `{:?}` prints a string the w
 it is written in code, with its quotes and `\n`/`\"` escapes, so no character codes
 are needed; a real `{` or `}` inside the format is written `{{` or `}}`; and `{1}`
 picks an argument by its position, like `%2$d`.
+
+Sully has one more problem: its files must be identical except for the integer, yet
+the original must keep 5 (so it writes `Sully_5`) while every copy lowers it. Each
+program tells the two apart by its own source file name, which the compiler bakes in:
+`__FILE__` in C, `__?FILE?__` in NASM and `file!()` in Rust. Only the copies are
+built from a file named `Sully_X.<ext>`, so a program lowers the integer only when its
+name contains `Sully_` (`strstr` in C and NASM, `.contains` in Rust). That works
+whatever path the original was built from: `Sully.c` in place, as the Makefiles do,
+or `../Sully.c`, as in the subject's example.
 
 For a line-by-line walk-through, open one of these in a browser:
 
