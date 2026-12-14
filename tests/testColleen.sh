@@ -16,7 +16,8 @@ check()
 
 	(
 		cd "$dir" || exit 1
-		./Colleen > "Colleen_out.$ext" && diff "Colleen.$ext" "Colleen_out.$ext" > /dev/null
+		# compare the output straight from the pipe: no Colleen_out file is left behind
+		./Colleen | diff "Colleen.$ext" - > /dev/null
 	)
 	expect_ok "output identical to the source" $? || rc=1
 
