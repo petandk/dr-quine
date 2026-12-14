@@ -257,7 +257,7 @@ pop rbp</pre></td></tr>
 <tr id="en-s-44"><td class="n">44</td><td class="src"><code>mov rcx, r12</code></td><td class="ex"><p>Format argument 2 (<code>%2$d</code>): the counter. This is the number written into the child's <code>%define I</code> line.</p></td></tr>
 <tr id="en-s-45"><td class="n">45</td><td class="src"><code>mov r8, 34</code></td><td class="ex"><p>Format argument 3 (<code>%3$c</code>): 34, quote.</p></td></tr>
 <tr id="en-s-46"><td class="n">46</td><td class="src"><code>lea r9, [rel code_str]</code></td><td class="ex"><p>Format argument 4 (<code>%4$s</code>): the text again, to fill the hole in <code>%define CODE</code>.</p>
-<p>Only <b>6 arguments</b> fit in registers (<code>rdi rsi rdx rcx r8 r9</code>), and this call uses all 6. That's why there's no tab (9) like in the C version.</p></td></tr>
+<p>This call uses all 6 argument registers (<code>rdi rsi rdx rcx r8 r9</code>). Unlike the C version, there's no tab (9): the ASM code has no indentation, so it isn't needed.</p></td></tr>
 <tr id="en-s-47"><td class="n">47</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p><code>al</code> = 0 for fprintf, same as line 33.</p></td></tr>
 <tr id="en-s-48"><td class="n">48</td><td class="src"><code>call fprintf wrt ..plt</code></td><td class="ex"><p>Writes the child's whole source into <code>Sully_4.s</code>.</p></td></tr>
 <tr id="en-s-49"><td class="n">49</td><td class="src"><code>mov rdi, rbx</code></td><td class="ex"><p>Argument for fclose: the file, from <code>rbx</code>.</p></td></tr>
@@ -497,7 +497,7 @@ pop rbp</pre></td></tr>
 <tr id="es-s-44"><td class="n">44</td><td class="src"><code>mov rcx, r12</code></td><td class="ex"><p>Argumento 2 del formato (<code>%2$d</code>): el contador. Es el número que se escribe en la línea <code>%define I</code> del hijo.</p></td></tr>
 <tr id="es-s-45"><td class="n">45</td><td class="src"><code>mov r8, 34</code></td><td class="ex"><p>Argumento 3 del formato (<code>%3$c</code>): 34, comillas.</p></td></tr>
 <tr id="es-s-46"><td class="n">46</td><td class="src"><code>lea r9, [rel code_str]</code></td><td class="ex"><p>Argumento 4 del formato (<code>%4$s</code>): el texto otra vez, para rellenar el hueco de <code>%define CODE</code>.</p>
-<p>Solo caben <b>6 argumentos</b> en registros (<code>rdi rsi rdx rcx r8 r9</code>), y esta llamada usa los 6. Por eso no hay tabulador (9) como en la versión en C.</p></td></tr>
+<p>Esta llamada usa los 6 registros de argumentos (<code>rdi rsi rdx rcx r8 r9</code>). A diferencia de la versión en C, no hay tabulador (9): el código ASM no lleva sangría, así que no hace falta.</p></td></tr>
 <tr id="es-s-47"><td class="n">47</td><td class="src"><code>xor eax, eax</code></td><td class="ex"><p><code>al</code> = 0 para fprintf, igual que la línea 33.</p></td></tr>
 <tr id="es-s-48"><td class="n">48</td><td class="src"><code>call fprintf wrt ..plt</code></td><td class="ex"><p>Escribe el fuente entero del hijo en <code>Sully_4.s</code>.</p></td></tr>
 <tr id="es-s-49"><td class="n">49</td><td class="src"><code>mov rdi, rbx</code></td><td class="ex"><p>Argumento para fclose: el archivo, desde <code>rbx</code>.</p></td></tr>
